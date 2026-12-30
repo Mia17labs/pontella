@@ -173,9 +173,11 @@ NSString *cameraError(NSError *error)
 {
     if (!encoder || !CMSampleBufferDataIsReady(b)) return;
     bool error = false;
-    auto t = encoder->encode(CMSampleBufferGetImageBuffer(b), keyframe.exchange(false), &error);
+    const bool key = keyframe.exchange(false);
+    auto t = encoder->encode(CMSampleBufferGetImageBuffer(b), key, &error);
     if (error) self.status(@"NotReadableError");
     else if (!t.data.isEmpty()) self.frame(t.keyframe, std::move(t.data));
+    else if (key) keyframe = true; // skipped requested keyframe: ask again on the next captured frame
 }
 @end
 

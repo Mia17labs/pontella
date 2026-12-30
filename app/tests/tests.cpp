@@ -2364,16 +2364,23 @@ private Q_SLOTS:
         events.clear();
         // The owner moves the real pointer while local input pauses remote control; returning resumes from there.
         const auto movedId = *std::find_if(added.cbegin(), added.cend(), [&](quint32 id) { return id != first; });
-        const auto movedBounds = CGDisplayBounds(movedId);
+        const auto movedBounds = CGDisplayBounds(movedId), firstBounds = CGDisplayBounds(first);
+        QVERIFY(local);
         useTestCursor = true;
         testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
-        QVERIFY(local);
         input->switchControl(true);
-        QTRY_VERIFY(sl->remoteControl());
+        // sl knows immediately; wait until the Mac target has actually received control and emitted its first move.
+        QTRY_VERIFY(su->remoteControl());
+        QTRY_VERIFY(!events.isEmpty());
+        QCOMPARE(events.last().type, kCGEventMouseMoved);
+        QCOMPARE(events.last().position, testCursor);
+        QCOMPARE(displayAt(events.last().position), movedId);
         events.clear();
         // Both mouse and keyboard privileges are withdrawn by local activity, as happens in a real session.
         Q_EMIT local->used();
         QVERIFY(su->localInputActive());
+        // The owner moves to the other shared display only after local priority has begun.
+        testCursor = QPointF(CGRectGetMidX(firstBounds), CGRectGetMidY(firstBounds));
         Q_EMIT input->keyEvent(31, true);
         Q_EMIT input->keyEvent(31, false);
         QTest::qWait(100);
@@ -2382,8 +2389,20 @@ private Q_SLOTS:
         QTRY_COMPARE(events.size(), 1);
         QCOMPARE(events.first().type, kCGEventMouseMoved);
         QCOMPARE(events.first().position, testCursor);
-        QCOMPARE(displayAt(events.first().position), movedId);
+        QCOMPARE(displayAt(events.first().position), first);
         events.clear();
+        // In Extend mode the owner may stay on the Mac's own screen, outside every shared virtual display.
+        const auto ownBounds = CGDisplayBounds(primary);
+        testCursor = QPointF(CGRectGetMidX(ownBounds), CGRectGetMidY(ownBounds));
+        Q_EMIT local->used();
+        QVERIFY(su->localInputActive());
+        QTest::qWait(100);
+        QVERIFY(events.isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(!su->localInputActive(), Session::LocalGraceMs + 1500);
+        QTest::qWait(100);
+        QVERIFY(events.isEmpty());
+        // Restore a cursor over a shared display for the pointer-while-keyboard-disabled checks below.
+        testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
         su->allowInput(false, true);
         input->switchControl(true);
         Q_EMIT input->mouseMoved(20, 10);

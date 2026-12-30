@@ -118,7 +118,6 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
 {
     dispatch_async(self.queue, ^{
         self->_watching = on;
-        self->_paused = false;
         if (on) {
             self->_keyframe = true;
             self->_pending = self->_last != nullptr;
@@ -152,8 +151,10 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
         const auto status = [a.firstObject[SCStreamFrameInfoStatus] integerValue];
         if (status == SCFrameStatusBlank || status == SCFrameStatusSuspended || status == SCFrameStatusStopped) {
             discardFrame(_last, _pending);
-            _watching = false;
-            self.fail(Target::tr("The Mac is locked or asleep. Unlock it and try again."));
+            if (screenUnavailable(self.displayID)) {
+                _watching = false;
+                self.fail(Target::tr("The Mac is locked or asleep. Unlock it and try again."));
+            }
             return;
         }
         if (status != SCFrameStatusComplete && status != SCFrameStatusStarted) return;
@@ -280,11 +281,11 @@ public:
     void setRemoteInput(bool here, bool mouse) override
     {
         if (!here) releaseAll();
-        m_here = here;
+        const bool wasHere = std::exchange(m_here, here);
         const bool moving = std::exchange(m_pointer, here && mouse);
         if (m_pointer && !moving && m_ready) {
-            syncPointer();
-            movePointer(0, 0);
+            // Sync only if the physical pointer is over a shared display, or place it on arrival.
+            if (syncPointer() || !wasHere) movePointer(0, 0);
         } else if (!here && moving && m_ready && !m_collect) {
             // Move the pointer back only if it is still on a virtual display.
             if (auto ev = CGEventCreate(nullptr)) {
@@ -370,9 +371,9 @@ private:
         return {};
     }
     // Control can return after the Mac's owner moved the pointer. Continue from that display position.
-    void syncPointer()
+    bool syncPointer()
     {
-        if (m_bounds.isEmpty() || m_rects.size() != m_bounds.size()) return;
+        if (m_bounds.isEmpty() || m_rects.size() != m_bounds.size()) return false;
         const QPointF actual = cursorPosition();
         for (int i = 0; i < m_rects.size(); ++i) {
             const auto &r = m_rects[i];
@@ -381,10 +382,9 @@ private:
             m_index = i;
             m_pos = QPointF(b.x() + (actual.x() - r.x()) * b.width() / r.width(),
                             b.y() + (actual.y() - r.y()) * b.height() / r.height());
-            return;
+            return true;
         }
-        m_index = 0;
-        m_pos = m_bounds.first().center();
+        return false;
     }
     CGEventFlags flags() const
     {
@@ -433,7 +433,10 @@ private:
         }
         if (m_rects != rects) {
             m_rects = rects;
-            syncPointer();
+            if (!syncPointer()) {
+                m_index = 0;
+                m_pos = m_bounds.first().center();
+            }
         }
         return true;
     }

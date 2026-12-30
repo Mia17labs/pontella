@@ -99,7 +99,7 @@ If you used `install.sh` before, delete `~/.local/bin/pontella` and `~/.local/sh
 QT_QPA_PLATFORM=offscreen ./tests
 ```
 
-`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub does the same](../.github/workflows/tests.yml) on Ubuntu 24.04, Ubuntu 26.04 with KDE, Windows and macOS Apple Silicon, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
+`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub](../.github/workflows/tests.yml) runs `run_all.sh` on Ubuntu 24.04, Ubuntu 26.04 with KDE and Windows, and both CTest suites on macOS Apple Silicon, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
 
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 
