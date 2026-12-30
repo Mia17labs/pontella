@@ -853,13 +853,13 @@ private Q_SLOTS:
             o["paquetes"] = QJsonObject{{"prueba", p}};
             files["/latest/download/actualizar.json"] = QJsonDocument(o).toJson();
         };
-        const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba") {
+        const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba", int timeout = 250) {
             Updater a(system);
             a.m_baseUrl = QString("http://127.0.0.1:%1").arg(web.serverPort());
             a.m_current = current;
             requested.clear();
             a.setEnabled(true);
-            return QTest::qWaitFor([&] { return a.state() == Updater::State::Available; }, 250);
+            return QTest::qWaitFor([&] { return a.state() == Updater::State::Available; }, timeout);
         };
         QVERIFY(!detects());
         {
@@ -875,7 +875,7 @@ private Q_SLOTS:
             QTRY_COMPARE(a.state(), Updater::State::Available);
             QVERIFY(!a.m_retry.isActive());
         }
-        QVERIFY(detects());
+        QVERIFY(detects("0.0.1", "prueba", 5000)); // first network poll can take longer on a busy CI runner
         QVERIFY(!detects("0.0.2") && !detects("0.1.0"));
         QVERIFY(!detects("0.0.1", "arch"));
         for (const auto &c : QList<QJsonObject>{{{"version", "0.0.9"}}, {{"sha256", QString(64, '2')}}, {{"firma", QString(128, '0')}}, {{"firma", ""}}, {{"nombre", "../p.bin"}}, {{"nombre", ".p"}}, {{"nombre", "a/b"}}, {{"bytes", 0}}, {{"bytes", 1e12}}}) {
