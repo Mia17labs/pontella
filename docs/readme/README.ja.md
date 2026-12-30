@@ -8,13 +8,14 @@
 </h1>
 
 <b>別のコンピューターのモニター、キーボード、マウス、カメラ、音声を、自分のネットワーク経由で使えます。</b><br>
-Windows と Linux を自由に組み合わせられます。アカウントもクラウドもケーブルも不要です。
+Windows、Linux、macOS を自由に組み合わせられます。アカウントもクラウドもケーブルも不要です。
 
 <br>
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · **日本語** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-333333?style=flat-square&logo=apple)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-Plasma%206-1793D1?style=flat-square&logo=archlinux&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-%E3%83%8D%E3%82%A4%E3%83%86%E3%82%A3%E3%83%96-FFBC00?style=flat-square&logo=wayland&logoColor=black)<br>
@@ -25,6 +26,8 @@ Windows と Linux を自由に組み合わせられます。アカウントも�
 ![状態](https://img.shields.io/badge/%E7%8A%B6%E6%85%8B-%E9%96%8B%E7%99%BA%E4%B8%AD-F59E0B?style=flat-square)
 
 **[ダウンロード](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+
+**Mac 版 Pontella：** [アプリと DMG をビルド](../building.md#macos) · [スペイン語のガイド](../macos.md)
 
 [機能](#機能) · [表示モード](#表示モード) · [KVM スイッチとの違い](#pontella-か-kvm-スイッチか) · [インストール](#インストール) · [使い方](#使い方) · [セキュリティ](#セキュリティとプライバシー) · [よくある質問](#よくある質問) · [ビルド](../building.md)
 
@@ -41,13 +44,13 @@ Windows と Linux を自由に組み合わせられます。アカウントも�
 どちら向きにも使え、対応しているどのシステムでも両方の役割をこなせます。
 
 > [!NOTE]
-> Pontella は現在も活発に開発中です。実機で検証済みの組み合わせは Windows ↔ Windows と Windows ↔ Arch Linux です。Ubuntu は主に仮想マシン上で検証しています。
+> Pontella は現在も活発に開発中です。実機で検証済みの組み合わせは Windows ↔ Windows、Windows ↔ Arch Linux、macOS です。Ubuntu は主に仮想マシン上で検証しています。
 
 ## 機能
 
 - 🖥️ **本物の追加ディスプレイ。** 相手のモニターがそれぞれ独立した映像ストリームを持つ自分のディスプレイになります。あるいは[今ある画面を複製](#表示モード)することもできます。
 - ⌨️ **キーボードとマウス。** 映像と一緒に切り替わります。キー入力は物理的な位置で送られるため、自分のキー配列がそのまま使えます。
-- 🎙️ **カメラ、マイク、スピーカー。** どのアプリからでも使える通常のデバイスとして表示され、カメラとマイクはアプリが使っている間だけオンになります。
+- 🎙️ **カメラ、マイク、スピーカー。** カメラとマイクのストリームは必要なときだけ開始されます。各システムで利用できる機能は下の表をご覧ください。
 - 📋 **クリップボードを共有。** テキスト、画像、ファイル、フォルダー丸ごとまでサイズを問わず、片方でコピーしてもう片方に貼り付けられます。100 MB を超えるものは確認してから送られ、クリップボード共有はいつでもオフにできます。
 - 🔒 **設計段階からプライバシー重視。** データはすべて暗号化され、コンピューター間で直接やり取りされます。自分のネットワークの外には一切出ません。
 - 🤝 **ペアリングは一度だけ。** 両方の画面に表示される 6 桁の数字を見比べるだけです。
@@ -94,15 +97,15 @@ Windows と Linux を自由に組み合わせられます。アカウントも�
 
 ## 対応状況
 
-| | Windows 11 | KDE Plasma 6 | GNOME |
-|---|:---:|:---:|:---:|
-| モニター、キーボード、マウスを貸し出す | ✅ | ✅ | ✅ |
-| 相手のモニターを新しいディスプレイとして使う | ✅ | ✅ | ✅ |
-| 複製 | ✅ | ✅ | ✅ |
-| スピーカー | ✅ | ✅ | ✅ |
-| 仮想マイク | ✅ ¹ | ✅ | ✅ |
-| 仮想カメラ | ✅ | ✅ ² | ✅ ² |
-| クリップボード | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| モニター、キーボード、マウスを貸し出す | ✅ | ✅ | ✅ | ✅ |
+| 相手のモニターを新しいディスプレイとして使う | ✅ | ✅ | ✅ | ✅ |
+| 複製 | ✅ | ✅ | ✅ | ✅ |
+| スピーカー | ✅ | ✅ | ✅ | ✅ |
+| 仮想マイク | ✅ ¹ | ✅ | ✅ | — |
+| 仮想カメラ | ✅ | ✅ ² | ✅ ² | ビューアーのみ |
+| クリップボード | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Windows のマイク：** 別途インストールする無料ドライバー [VB-CABLE](https://vb-audio.com/Cable/) が必要です。</sub><br>
 <sub>² **Linux のカメラ：** `v4l2loopback` モジュールが必要です。Ubuntu では `.deb` パッケージが推奨しているため、通常は `apt` で一緒に入ります。Arch では任意パッケージなので、`v4l2loopback-dkms` をインストールしてください。</sub>
@@ -117,7 +120,7 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 | 追加の機器やケーブルが不要 | ❌ | ✅ |
 | コンピューター間でのコピー＆ペースト | ❌ | ✅ |
 | 無料かつオープンソース | ❌ | ✅ |
-| macOS | ✅ | ❌ |
+| macOS | ✅ | Apple Silicon, macOS 14+ |
 | 非圧縮映像で遅延の増加なし | ✅ | ❌ |
 
 動きの速いゲームや BIOS 画面の確認には、今でも KVM スイッチのほうが向いています。Pontella は、専用機器を買ったりケーブルを差し替えたりせず、普段の快適なデスクで作業するためのツールです。
@@ -127,6 +130,12 @@ Arch Linux（Plasma 6）、Ubuntu 24.04 および 26.04（GNOME）、Windows 11 
 **両方**のコンピューターに Pontella をインストールしてください。Windows、Ubuntu 24.04 / 26.04、Arch Linux 向けのパッケージは[最新リリース](https://github.com/paell0/pontella/releases/latest)からダウンロードできます。[すべてのリリース](https://github.com/paell0/pontella/releases)を見るか、[自分でビルド](../building.md#packages)することもできます。両方で同じバージョンを使ってください。
 
 **Windows**：`Pontella-<version>-instalador.exe` を実行します。まだ署名されていないため、SmartScreen の警告が表示されます。
+
+**macOS 14 以降、Apple Silicon：** [Mac 版アプリと DMG](../macos.md) を開き、**Pontella** を **アプリケーション** フォルダへドラッグし、ディスクイメージを排出してアプリを起動します。信頼できるネットワークでは、ローカルネットワークへのアクセスと着信接続を許可してください。ダウンロードしたコピーの初回起動が macOS にブロックされた場合は、**システム設定 → プライバシーとセキュリティ** で許可します。
+
+- Mac から別のコンピューターを操作するには **自分のモニターを貸す** を選びます。Mac に戻るには **Control + Option + Esc** を押します。
+- 別のコンピューターから Mac を操作するには **Mac のアクセス権** を開き、画面収録とアクセシビリティを許可して Pontella を再起動し、**ミラー** または **拡張** を選びます。
+- Mac のシステム音声は Mac でも再生され、同時に相手のコンピューターへ送られます。相手のカメラはウィンドウで表示され、OBS でキャプチャーできます。
 
 **Ubuntu**
 ```bash
@@ -149,7 +158,7 @@ pontella --check
 1. 同じネットワーク上の**両方のコンピューターで Pontella を開きます**。お互いが一覧に表示されます。表示されない場合は IP アドレスを入力してください。
 2. **ペアリングします。** 両方の画面に同じ 6 桁の数字が表示されていることを確かめ、両方で許可します。
 3. **接続します。** 「相手のモニターを使う」か「自分のモニターを貸し出す」かを選び、表示モードを選択して、相手のコンピューターで許可します。
-4. **左右の <kbd>Ctrl</kbd> キーで切り替えます。** 左と右の <kbd>Ctrl</kbd> キーを同時に押すと、キーボードとマウスの操作先がもう一方のコンピューターに移ります。
+4. **元のコンピューターに戻ります。** 左右の <kbd>Ctrl</kbd> キーを同時に押すか、Mac では <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Esc</kbd> を押します。
 
 ## 仕組み
 
@@ -172,7 +181,7 @@ flowchart LR
     L <-- "クリップボード" --> U
 ```
 
-データ量の多いストリームはそれぞれ別の TLS 接続で送られるため、大きなファイルを送ってもマウスの動きが詰まりません。ディスプレイの作成には、Linux では KWin と Mutter を、Windows では [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) を使っています。詳しくは[プロトコル](../protocol.md)をご覧ください。
+データ量の多いストリームはそれぞれ別の TLS 接続で送られるため、大きなファイルを送ってもマウスの動きが詰まりません。ディスプレイの作成には、Linux では KWin と Mutter を、Windows では [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) を使っています。Mac では画面のキャプチャーに ScreenCaptureKit、H.264 に VideoToolbox を使用します。 詳しくは[プロトコル](../protocol.md)をご覧ください。
 
 ## セキュリティとプライバシー
 
@@ -183,8 +192,8 @@ flowchart LR
 - **カメラとマイクはアプリが使うまでオフ。** 使用中はウィンドウに赤く表示されます。
 - **大きなデータがうっかり出ていくことはありません。** 100 MB を超えるデータや 1000 個を超えるファイルは「送信」を押したときだけ送られ、ワンクリックで双方向のクリップボードをオフにできます。
 - **パスワードはクリップボード履歴に残りません。** パスワードマネージャーが機密としてマークしている場合に限ります。
-- **更新は署名されています。** どこからダウンロードしたものであっても、「更新」を押して署名が有効なときだけ新しいバージョンがインストールされます。
-- **サーバーもアカウントもテレメトリもありません。** インターネットに問い合わせるのは GitHub 上に新しいバージョンがあるかどうかだけです（起動時、1 日 1 回、セッション終了時、手動で確認したとき）。あなたの情報は一切送信されず、自動確認は「設定」メニューからオフにできます。
+- **更新。** Windows と Linux では、Pontella が更新プログラムの署名を確認してからインストールします。Mac では Pontella を終了し、アプリを手動で置き換えます。権限の再許可が必要になる場合があります。
+- **アカウントもテレメトリもありません。** Windows と Linux 向けパッケージは、起動時、1 日 1 回、セッション終了時、および手動での確認時に GitHub で新しいバージョンを確認します。自動確認は設定でオフにできます。Mac 版はこの確認を行いません。
 
 コンピューター同士が見つけ合えるよう、ローカルネットワーク上で名前とシステムを知らせます。Pontella は TCP と UDP のポート **47810** を使います。
 
@@ -217,7 +226,7 @@ Windows が操作される側の場合、管理者として実行中のウィン
 <details>
 <summary><b>X11 や macOS でも動きますか？</b></summary>
 
-いいえ。Linux では Wayland が必要で、macOS 版はありません。
+Linux では Wayland が必要です。[macOS 版](../macos.md) は Apple Silicon で動作します。権限と設定についてはガイドをご覧ください。
 </details>
 
 ## ドキュメント
@@ -225,6 +234,7 @@ Windows が操作される側の場合、管理者として実行中のウィン
 | | |
 |---|---|
 | [ビルド](../building.md) | コンパイル、パッケージ作成、テスト、コードの構成 |
+| [Mac ガイド](../macos.md) | インストール、権限、デバイス、診断 |
 | [プロトコル](../protocol.md) | ペアリング、セッション、モード、チャネル |
 | [貢献ガイド](../../CONTRIBUTING.md) | 問題の報告や変更の提案 |
 | [セキュリティ](../../SECURITY.md) | 脆弱性を非公開で報告する方法 |
@@ -239,6 +249,8 @@ Copyright © 2026 [paell0](https://github.com/paell0)
 Pontella は [GNU 一般公衆利用許諾書](../../LICENSE) バージョン 3、または希望に応じてそれ以降のバージョン（`GPL-3.0-or-later`）のもとで提供される自由ソフトウェアです。使用、改変、共有ができ、改変の有無にかかわらず配布する場合は同じライセンスでソースコードを提供する必要があります。無保証で提供されます。Windows インストーラーに含まれるサードパーティ製コンポーネントには[それぞれのライセンス](../../app/installers/licenses/TERCEROS.txt)が適用されます。
 
 ## 謝辞
+
+Mac パッケージには[これらのサードパーティー製コンポーネントとライセンス](../../app/macos/TERCEROS.txt)が含まれています。
 
 Pontella は [Qt](https://www.qt.io/)、[FFmpeg](https://ffmpeg.org/)、[OpenSSL](https://www.openssl.org/)、[PipeWire](https://pipewire.org/)、[KPipeWire](https://invent.kde.org/plasma/kpipewire)、[v4l2loopback](https://github.com/v4l2loopback/v4l2loopback)、[Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) の上に成り立っています。
 

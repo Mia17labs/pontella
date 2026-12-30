@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "Pontella 會在區域網路中尋找並連接你的電腦。";
+"NSScreenCaptureUsageDescription" = "在另一部電腦借出的螢幕上顯示 Mac 的畫面。";
+"NSAudioCaptureUsageDescription" = "連線期間，在另一部電腦上播放 Mac 的音訊。";
+"NSCameraUsageDescription" = "與已連線電腦上的 App 共享 Mac 的相機。";
+"NSMicrophoneUsageDescription" = "與已連線電腦上的 App 共享 Mac 的麥克風。";

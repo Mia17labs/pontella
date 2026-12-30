@@ -5,6 +5,7 @@
 | File | What it does |
 |---|---|
 | `build-installer.cmd`, `pontella.iss` | Windows installer, using Inno Setup 7.0.2 or later |
+| `../macos/package.sh` | macOS app and disk image for Apple Silicon |
 | `build-deb.sh` | Ubuntu and Debian: `.deb` |
 | `PKGBUILD`, `pontella.install` | Arch Linux |
 | `stage.sh` | Package files shared across Linux builds |
@@ -16,6 +17,7 @@
 
 ## Building packages
 
+- **macOS 14+:** `../macos/package.sh [output]` after [setup and build](../../docs/building.md#macos). The DMG includes the self-contained app, a link to Applications and bilingual instructions. Replace it manually to update.
 - **Windows:** `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>`, after `..\build.cmd`. The installer is not signed, so SmartScreen will warn.
 - **Ubuntu:** `./build-deb.sh [output]`, once per release (the 24.04 package does not work on 26.04). Needs the build dependencies listed in `../../docs/building.md`. On 26.04, for Plasma *using* support, also install `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. Install with `sudo apt install ./pontella_*.deb`.
 - **Arch Linux:** `BUILDDIR=/tmp/pontella makepkg -s`, then `sudo pacman -U pontella-*.pkg.tar.zst`. The virtual camera is optional: install `v4l2loopback-dkms` and your kernel headers.

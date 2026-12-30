@@ -24,8 +24,13 @@ public:
     virtual void mouseWheel(int v, int h) = 0;  // 120 per step, as on Windows; up and right are positive
     virtual void keyEvent(quint16 evdev, bool pressed) = 0;
     virtual void setControl(bool here) = 0;     // the peer's keyboard and mouse are here
+    // Moving the pointer on entry requires a separate mouse grant.
+    virtual void setRemoteInput(bool here, bool mouse) { if (!here || mouse) setControl(here); }
     virtual ClipboardBackend *clipboardBackend() { return nullptr; } // if the clipboard runs on its own; valid until close()
 Q_SIGNALS:
     void packet(int n, bool keyframe, const QByteArray &h264);
+#ifdef Q_OS_MACOS
+    void systemAudio(const QByteArray &pcm); // ScreenCaptureKit delivers it with the first display
+#endif
     void lost(const QString &reason);
 };

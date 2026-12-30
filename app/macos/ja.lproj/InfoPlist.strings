@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "Pontella がローカルネットワーク上のコンピュータを検出して接続します。";
+"NSScreenCaptureUsageDescription" = "相手のコンピュータから借りたモニターに Mac の画面を表示します。";
+"NSAudioCaptureUsageDescription" = "接続中に Mac の音声を相手のコンピュータで再生します。";
+"NSCameraUsageDescription" = "接続先のコンピュータのアプリと Mac のカメラを共有します。";
+"NSMicrophoneUsageDescription" = "接続先のコンピュータのアプリと Mac のマイクを共有します。";

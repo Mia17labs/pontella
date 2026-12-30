@@ -31,6 +31,9 @@ Q_SIGNALS:
 
 protected:
     void resizeEvent(QResizeEvent *) override;
+#ifdef Q_OS_MACOS
+    void closeEvent(QCloseEvent *) override;
+#endif
 
 private:
     enum Page { Home, Setup, Message, Connected };
@@ -82,6 +85,15 @@ private:
     QComboBox *m_camCombo;
     QLineEdit *m_addrEdit;
     QPushButton *m_pairBtn;
+#ifdef Q_OS_MACOS
+    struct MacPermissions { bool screen, control; };
+    std::function<MacPermissions()> m_queryPermissions;
+    void showMacPermissions();
+    bool checkMacPermissions(Role role);
+    QPushButton *m_permissionsBtn = nullptr, *m_cameraBtn;
+    QLabel *m_cameraWarning;
+    QWidget *m_remoteDevices;
+#endif
     Updater *m_updater;
     QAction *m_checkNow = nullptr, *m_autoCheck = nullptr;
     QMenu *m_languages;
@@ -121,4 +133,5 @@ private:
     bool m_wasRemote = false, m_forSession = false; // forSession: the last call wasn't for pairing
     QTimer m_retryTimer, m_acceptDelay;
     friend class Tests;
+    friend class MacTests;
 };

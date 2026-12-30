@@ -1,6 +1,5 @@
 #include "channel.h"
 #include "link.h"
-#include "messages.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSslConfiguration>
@@ -49,20 +48,25 @@ void Channel::send(char t, const QByteArray &d)
 {
     if (!m_sock || !m_ready) return;
     if (m_queue.isEmpty() && d.size() < (1 << 20)) { messages::send(m_sock, t, d); return; }
-    if (m_queue.size() - m_sent > 256 * 1024 * 1024) { close(); return; } // not reading
-    char h[5] = {t};
-    qToLittleEndian(quint32(d.size()), h + 1);
-    m_queue.append(h, 5).append(d);
+    if (m_queue.size() >= 4096 || d.size() + 5 > (256 << 20) - m_queued) { close(); return; }
+    m_queue.append(Pending{t, d});
+    m_queued += 5 + d.size();
     flushQueue();
 }
 
 void Channel::flushQueue()
 {
     if (!m_sock || m_queue.isEmpty() || m_sock->bytesToWrite() + m_sock->encryptedBytesToWrite() > 512 * 1024) return;
-    const auto n = std::min<qsizetype>(256 * 1024, m_queue.size() - m_sent);
-    m_sock->write(m_queue.constData() + m_sent, n);
+    const auto &p = m_queue.constFirst();
+    if (!m_sent) {
+        if (!messages::writeHeader(m_sock, p.type, p.data.size())) { close(); return; }
+        m_queued -= 5;
+    }
+    const auto n = std::min<qsizetype>(256 * 1024, p.data.size() - m_sent);
+    if (n && m_sock->write(p.data.constData() + m_sent, n) != n) { close(); return; }
     m_sent += n;
-    if (m_sent == m_queue.size()) { m_queue = {}; m_sent = 0; }
+    m_queued -= n;
+    if (m_sent == p.data.size()) { m_queue.removeFirst(); m_sent = 0; }
     m_sock->flush();
 }
 
@@ -71,7 +75,7 @@ void Channel::onReadyRead()
     char t;
     QByteArray d;
     while (m_sock) {
-        const auto h = messages::read(m_sock, maxMessage(), &t, &d);
+        const auto h = messages::read(m_sock, maxMessage(), &t, &d, &m_receiving);
         if (h == messages::ReadStatus::None) return;
         if (h == messages::ReadStatus::TooLarge) { close(); return; }
         if (m_ready) { Q_EMIT message(t, d); continue; }

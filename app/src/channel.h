@@ -2,6 +2,7 @@
 // Separate connection for a single stream (e.g. one monitor's video), so it doesn't stall the others.
 // Always opened by the caller: this way the firewall only needs to allow incoming connections on one side.
 #include "identity.h"
+#include "messages.h"
 #include <QPointer>
 #include <QSslSocket>
 #include <QTimer>
@@ -17,7 +18,7 @@ public:
     QString type() const { return m_type; }
     int number() const { return m_n; }
     void send(char t, const QByteArray &d = {});
-    qint64 pending() const { return m_sock ? m_sock->bytesToWrite() + m_sock->encryptedBytesToWrite() + m_queue.size() : 0; }
+    qint64 pending() const { return m_sock ? m_sock->bytesToWrite() + m_sock->encryptedBytesToWrite() + m_queued : 0; }
     void start(); // after connecting signals
 Q_SIGNALS:
     void ready();
@@ -28,8 +29,11 @@ private:
     void onReadyRead();
     void close();
     void flushQueue();
-    QByteArray m_queue; // large payloads (a copied file) are sent in chunks so encryption doesn't stall the mouse
-    qsizetype m_sent = 0;
+    // Keep shared references to large payloads until each is sent, without concatenating them.
+    struct Pending { char type; QByteArray data; };
+    QList<Pending> m_queue;
+    qsizetype m_sent = 0, m_queued = 0;
+    messages::Partial m_receiving;
     quint32 maxMessage() const { return !m_ready ? 1024u : m_type == "portapapeles" ? 110u << 20 : 8u << 20; }
     QPointer<QSslSocket> m_sock;
     bool m_ready;

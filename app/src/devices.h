@@ -26,6 +26,9 @@ public:
     virtual void setOpen(bool on) = 0; // only while someone is listening on the other peer
 Q_SIGNALS:
     void chunk(const QByteArray &pcm);
+#ifdef Q_OS_MACOS
+    void openFailed();
+#endif
 };
 class Camera : public QObject
 {
@@ -66,13 +69,19 @@ public:
     virtual void pushFrame(const QByteArray &h264) = 0;
     virtual void onReport(const QJsonObject &o) = 0;
     virtual bool inUse() const = 0;
+#ifdef Q_OS_MACOS
+    virtual void setViewerOpen(bool) {}
+#endif
 Q_SIGNALS:
     void needed(bool on);
     void setControls(const QJsonObject &o);
+#ifdef Q_OS_MACOS
+    void videoFailed();
+#endif
 };
 
 // Audio jitter buffer: grows if the network stutters, and playback rate nudges slightly to avoid building up lag
-class AudioBuffer
+class AudioJitterBuffer
 {
 public:
     void push(const QByteArray &pcm);

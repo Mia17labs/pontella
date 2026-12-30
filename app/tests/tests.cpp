@@ -12,8 +12,13 @@
 #include <QtGlobal>
 #ifdef Q_OS_LINUX
 #include "video_linux.h"
+#elif defined(Q_OS_MACOS)
+#include "macos/mac.h"
+#include <QDialog>
+#include <QSet>
 #endif
 #include <QApplication>
+#include <QAction>
 #include <cmath>
 #include <QClipboard>
 #include <QRegularExpression>
@@ -644,8 +649,16 @@ private Q_SLOTS:
         a.net.connectTo(b.self.fingerprint(), Role::Use);
         QTRY_VERIFY(a.opened && b.opened);
         QByteArray received;
-        char last = 0;
-        connect(&b.net, &Network::channel, this, [&](Channel *c) { connect(c, &Channel::message, this, [&](char t, const QByteArray &d) { last = t; if (t == 'p') received = d; }); c->start(); });
+        QByteArray types;
+        connect(&b.net, &Network::channel, this, [&](Channel *c) {
+            connect(c, &Channel::message, this, [&](char t, const QByteArray &d) {
+                types += t;
+                if (t == 'p') received = d;
+                if (t == 'e') QVERIFY(d.isEmpty());
+                if (t == 'z') QCOMPARE(d, QByteArray("end"));
+            });
+            c->start();
+        });
         auto *c = a.net.openChannel("portapapeles", 0);
         QSignalSpy ready(c, &Channel::ready);
         c->start();
@@ -657,12 +670,15 @@ private Q_SLOTS:
         QElapsedTimer t;
         QTimer tick;
         connect(&tick, &QTimer::timeout, this, [&] { worst = qMax(worst, t.restart()); });
-        c->send('p', big);
-        c->send('z', "end");
         t.start();
         tick.start(1);
-        QTRY_VERIFY_WITH_TIMEOUT(last == 'z', 20000);
+        c->send('p', big);
+        QVERIFY(c->pending() > 0);
+        c->send('e');
+        c->send('z', "end");
+        QTRY_COMPARE_WITH_TIMEOUT(types, QByteArray("pez"), 20000);
         QVERIFY(received == big);
+        QTRY_COMPARE(c->pending(), 0);
         qInfo("60 MB; longest stall %lld ms", (long long)worst);
         QVERIFY(worst < 120);
     }
@@ -1181,7 +1197,7 @@ private Q_SLOTS:
     }
     void audioBuffer()
     {
-        AudioBuffer c;
+        AudioJitterBuffer c;
         QByteArray t(480 * 4, 0);
         for (int i = 0; i < 960; ++i) reinterpret_cast<qint16 *>(t.data())[i] = 8192;
         std::vector<float> s(960);
@@ -1599,15 +1615,17 @@ private Q_SLOTS:
         // Held keys are released, nothing else arrives; later releases are ignored too
         log.clear();
         Q_EMIT input->keyEvent(42, true);
+        Q_EMIT input->keyEvent(30, true);
         Q_EMIT input->mouseButton(272, true);
-        QTRY_COMPARE(log, QStringList({"key 42 1", "button 272 1"}));
+        QTRY_COMPARE(log, QStringList({"key 42 1", "key 30 1", "button 272 1"}));
         log.clear();
         Q_EMIT local->used();
         QVERIFY(su->localInputActive());
-        QCOMPARE(log, QStringList({"button 272 0", "key 42 0"}));
+        QCOMPARE(log, QStringList({"button 272 0", "key 30 0", "key 42 0"}));
         QTRY_VERIFY(!sl->peerAllowsMouse() && !sl->peerAllowsKeyboard());
         log.clear();
         sendAll();
+        Q_EMIT input->keyEvent(30, false);
         Q_EMIT input->keyEvent(42, false);
         Q_EMIT input->mouseButton(272, false);
         // If the other side switches away and back, the pointer doesn't jump while the owner is using it
@@ -1731,7 +1749,11 @@ private Q_SLOTS:
             QElapsedTimer since;
             since.start();
             p.target = [&] {
+#ifdef Q_OS_MACOS
+                auto d = visible ? Target::create(a.dir.path()) : Mac::targetWithoutInput();
+#else
                 auto d = Target::create(a.dir.path());
+#endif
                 if (d && qEnvironmentVariableIsSet("PONTELLA_PHOTO")) connect(d.get(), &Target::packet, this, [&, done = false](int n, bool, const QByteArray &h) mutable {
                     bool error;
                     const auto *f = n || done ? nullptr : photo.decode(h, &error);
@@ -1996,13 +2018,13 @@ private Q_SLOTS:
         QTest::addColumn<bool>("lenderCalls");
         QTest::addColumn<QStringList>("opens");
         for (const bool q : {true, false}) {
-            const auto t = [q](const char *n) { return qPrintable(QString("%1%2").arg(n, q ? "" : "Reverse")); };
-            QTest::newRow(t("extend")) << 0 << 2 << 1 << q << QStringList{"create 640x480 at 0", "create 800x600 at 640"};
-            QTest::newRow(t("mirrorOne")) << 1 << 2 << 1 << q << QStringList{"P0 500x400 at 0"};
-            QTest::newRow(t("mirrorTwo")) << 1 << 2 << 3 << q << QStringList{"P0 500x400 at 0", "P1 500x400 at 500"};
-            QTest::newRow(t("mixed")) << 2 << 2 << 2 << q << QStringList{"P0 500x400 at 0", "create 800x600 at 500"};
-            QTest::newRow(t("mixedOne")) << 2 << 1 << 1 << q << QStringList{"P0 500x400 at 0"};
-            QTest::newRow(t("noDisplay")) << 1 << 1 << 0 << q << QStringList{};
+            const auto row = [q](const char *n) -> auto & { return QTest::addRow("%s%s", n, q ? "" : "Reverse"); };
+            row("extend") << 0 << 2 << 1 << q << QStringList{"create 640x480 at 0", "create 800x600 at 640"};
+            row("mirrorOne") << 1 << 2 << 1 << q << QStringList{"P0 500x400 at 0"};
+            row("mirrorTwo") << 1 << 2 << 3 << q << QStringList{"P0 500x400 at 0", "P1 500x400 at 500"};
+            row("mixed") << 2 << 2 << 2 << q << QStringList{"P0 500x400 at 0", "create 800x600 at 500"};
+            row("mixedOne") << 2 << 1 << 1 << q << QStringList{"P0 500x400 at 0"};
+            row("noDisplay") << 1 << 1 << 0 << q << QStringList{};
         }
     }
     void modes()
@@ -2210,6 +2232,264 @@ private Q_SLOTS:
         }
         QVERIFY(baseline.size() >= 280);
     }
+
+#ifdef Q_OS_MACOS
+    // Two endpoints over loopback. Inspect Core Graphics events in memory.
+    void macVirtualSession()
+    {
+        if (qEnvironmentVariableIntValue("PONTELLA_VIRTUAL_MAC") != 1)
+            QSKIP("opt in: create two temporary displays");
+        QVERIFY(QGuiApplication::platformName() == "cocoa");
+        QVERIFY(Mac::hasVirtualDisplays() && Mac::canControl() && Mac::canRecord());
+        PeerSide user, lender;
+        pairPeers(user, lender);
+        const auto activeDisplays = [] {
+            CGDirectDisplayID ids[32];
+            uint32_t n = 0;
+            QSet<quint32> r;
+            if (CGGetActiveDisplayList(32, ids, &n) == kCGErrorSuccess)
+                for (uint32_t i = 0; i < n; ++i) r.insert(ids[i]);
+            return r;
+        };
+        const auto before = activeDisplays();
+        QVERIFY(!before.isEmpty());
+        const auto primary = CGMainDisplayID();
+        struct Event {
+            CGEventType type;
+            CGEventFlags flags;
+            QPointF position;
+            int key;
+        };
+        QList<Event> events;
+        NullCapture *input = nullptr;
+        Session::Parts pu, pl;
+        pu.hidden = pl.hidden = true;
+        pu.target = [&] {
+            return Mac::targetWithoutInput([&](CGEventRef e) {
+                events << Event{CGEventGetType(e), CGEventGetFlags(e), QPointF::fromCGPoint(CGEventGetLocation(e)),
+                                int(CGEventGetIntegerValueField(e, kCGKeyboardEventKeycode))};
+            });
+        };
+        pl.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 1024, 768}}; };
+        pl.capture = [&] { auto c = std::make_unique<NullCapture>(); input = c.get(); return c; };
+        std::unique_ptr<Session> su, sl;
+        QString error;
+        connect(&lender.net, &Network::opened, this, [&] { sl = std::make_unique<Session>(&lender.net, pl); });
+        connect(&user.net, &Network::opened, this, [&] {
+            su = std::make_unique<Session>(&user.net, pu);
+            connect(su.get(), &Session::failed, this, [&](const QString &e) { error = e; });
+        });
+        user.net.connectTo(lender.self.fingerprint(), Role::Use, Mode::Extend);
+        QTRY_VERIFY(lender.requested);
+        lender.net.link()->reply(true);
+        QTRY_VERIFY_WITH_TIMEOUT(!error.isEmpty() || (sl && sl->monitorCount() == 2 && sl->remoteControl() && !events.isEmpty()
+                                 && !sl->displays()[1]->videoSize().isEmpty()), 18000);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(CGMainDisplayID(), primary);
+        QCOMPARE(sl->displays()[0]->videoSize(), QSize(800, 600));
+        QCOMPARE(sl->displays()[1]->videoSize(), QSize(1024, 768));
+        const auto added = activeDisplays() - before;
+        QCOMPARE(added.size(), 2);
+        const auto displayAt = [&](const QPointF &p) {
+            for (const auto i : added) if (CGRectContainsPoint(CGDisplayBounds(i), p.toCGPoint())) return i;
+            return quint32(0);
+        };
+        QCOMPARE(events.first().type, kCGEventMouseMoved);
+        const auto first = displayAt(events.first().position);
+        QVERIFY(first);
+        events.clear();
+        Q_EMIT input->mouseMoved(600, 0);
+        Q_EMIT input->keyEvent(42, true);
+        Q_EMIT input->keyEvent(30, true);
+        Q_EMIT input->mouseButton(0x110, true);
+        Q_EMIT input->mouseMoved(10, -5);
+        input->switchControl(false);
+        QTRY_COMPARE(events.size(), 8);
+        const auto second = displayAt(events[0].position);
+        QVERIFY(second && second != first);
+        QCOMPARE(events[1].type, kCGEventFlagsChanged);
+        QCOMPARE(events[1].key, 56);
+        QVERIFY(events[1].flags & kCGEventFlagMaskShift);
+        QCOMPARE(events[2].type, kCGEventKeyDown);
+        QCOMPARE(events[2].key, 0);
+        QVERIFY(events[2].flags & kCGEventFlagMaskShift);
+        QCOMPARE(events[3].type, kCGEventLeftMouseDown);
+        QCOMPARE(events[4].type, kCGEventLeftMouseDragged);
+        QCOMPARE(events[4].position - events[0].position, QPointF(10, -5));
+        QCOMPARE(events[5].type, kCGEventKeyUp);
+        QCOMPARE(events[5].key, 0);
+        QVERIFY(events[5].flags & kCGEventFlagMaskShift);
+        QCOMPARE(events[6].type, kCGEventFlagsChanged);
+        QCOMPARE(events[6].key, 56);
+        QCOMPARE(events[6].flags, CGEventFlags(0));
+        QCOMPARE(events[7].type, kCGEventLeftMouseUp);
+        QCOMPARE(events[7].flags, CGEventFlags(0));
+        events.clear();
+        su->allowInput(false, true);
+        input->switchControl(true);
+        Q_EMIT input->mouseMoved(20, 10);
+        Q_EMIT input->keyEvent(31, true);
+        Q_EMIT input->keyEvent(31, false);
+        QTRY_COMPARE(events.size(), 2);
+        QCOMPARE(events[0].type, kCGEventKeyDown);
+        QCOMPARE(events[1].type, kCGEventKeyUp);
+        su->allowInput(true, false);
+        QTRY_COMPARE(events.size(), 3);
+        QCOMPARE(events.last().type, kCGEventMouseMoved);
+        events.clear();
+        Q_EMIT input->keyEvent(30, true);
+        Q_EMIT input->keyEvent(30, false);
+        Q_EMIT input->mouseWheel(120, 0);
+        Q_EMIT input->mouseButton(0x111, true);
+        QTRY_COMPARE(events.size(), 2);
+        QCOMPARE(events[0].type, kCGEventScrollWheel);
+        QCOMPARE(events[1].type, kCGEventRightMouseDown);
+        su->allowInput(false, true);
+        QTRY_COMPARE(events.size(), 3);
+        QCOMPARE(events.last().type, kCGEventRightMouseUp);
+        Q_EMIT input->keyEvent(29, true);
+        QTRY_COMPARE(events.size(), 4);
+        QCOMPARE(events.last().type, kCGEventFlagsChanged);
+        QVERIFY(events.last().flags & kCGEventFlagMaskControl);
+        user.net.closeLink();
+        QTRY_VERIFY(!lender.net.link());
+        su.reset();
+        sl.reset();
+        QCOMPARE(events.size(), 5);
+        QCOMPARE(events.last().type, kCGEventFlagsChanged);
+        QCOMPARE(events.last().key, 59);
+        QCOMPARE(events.last().flags, CGEventFlags(0));
+        QTRY_VERIFY_WITH_TIMEOUT(activeDisplays() == before, 6000);
+        QCOMPARE(CGMainDisplayID(), primary);
+    }
+
+    // Permission prompts must precede connecting and saving auto-accept.
+    void macPermissions()
+    {
+        PeerSide user, lender;
+        pairPeers(user, lender);
+        Session::Parts parts;
+        parts.monitors = [] { return QList<Monitor>{{0, 0, 1280, 720, "test"}}; };
+        Window a(&user.self, &user.net, parts);
+        Window::MacPermissions status{false, true};
+        a.m_queryPermissions = [&] { return status; };
+        a.show();
+        a.openSetup(lender.self.fingerprint());
+        QCOMPARE(a.chosenRole(), Role::Use);
+        a.m_connectBtn->click();
+        QPointer<QDialog> d = a.findChild<QDialog *>("macPermissions");
+        QVERIFY(d && d->isVisible());
+        QVERIFY(!user.net.link() && !lender.net.link());
+        const auto enabled = [&](const char *text) {
+            for (auto *b : d->findChildren<QPushButton *>())
+                if (b->text() == Window::tr(text)) return b->isEnabled();
+            return false;
+        };
+        QVERIFY(enabled("Allow screen recording"));
+        QVERIFY(!enabled("Accessibility allowed"));
+        d->reject();
+        QTRY_VERIFY(!d);
+        // Lending requires neither of those permissions.
+        a.m_dirRadio[1]->click();
+        a.m_connectBtn->click();
+        QTRY_VERIFY(lender.requested);
+        QVERIFY(!a.findChild<QDialog *>("macPermissions"));
+        user.net.closeLink();
+        QTRY_VERIFY(!lender.net.link());
+        status = {true, false};
+        lender.net.connectTo(user.self.fingerprint(), Role::Lend, Mode::Mirror);
+        QTRY_VERIFY(user.requested && a.m_yesBtn->isEnabled());
+        a.m_rememberCheck->setChecked(true);
+        a.m_yesBtn->click();
+        d = a.findChild<QDialog *>("macPermissions");
+        QVERIFY(d && d->isVisible() && enabled("Allow accessibility"));
+        QVERIFY(!a.m_rememberCheck->isChecked() && !user.self.autoAccept(lender.self.fingerprint(), Role::Use));
+        QVERIFY(!a.m_session && !lender.opened);
+        d->reject();
+        QTRY_VERIFY(!d);
+        a.m_noBtn->click();
+        QTRY_VERIFY(!user.net.link() && !lender.net.link());
+    }
+
+    void macReceiver_data()
+    {
+        QTest::addColumn<QString>("lang");
+        QTest::newRow("en") << QString();
+        for (const char *code : Language::All) QTest::newRow(code) << QString::fromLatin1(code);
+    }
+
+    // Real channels over loopback with synthetic audio and video.
+    void macReceiver()
+    {
+        QFETCH(QString, lang);
+        const QLocale prevLocale;
+        if (!lang.isEmpty()) Language::apply(lang);
+        const auto removeTranslator = qScopeGuard([prevLocale] { delete qApp->findChild<QTranslator *>(); QLocale::setDefault(prevLocale); });
+        const QString prefix = (lang.isEmpty() ? QString() : lang + "-") + "mac-";
+        PeerSide user, lender;
+        user.self.m_name = "MacBook";
+        lender.self.m_name = "Studio";
+        pairPeers(user, lender);
+        QStringList log;
+        QByteArray music;
+        QPointer<PatternCamera> camera;
+        QPointer<FakeMicrophone> mic;
+        QPointer<FakeTarget> target;
+        Session::Parts pu, pl;
+        pu.monitors = pl.monitors = [] { return QList<Monitor>{{0, 0, 640, 480, "monitor"}}; };
+        pu.target = [&] { auto p = std::make_unique<FakeTarget>(&log); target = p.get(); return p; };
+        pu.virtualCamera = [] { return VirtualCamera::create({}); };
+        pl.hidden = true;
+        pl.capture = [] { return std::make_unique<NullCapture>(); };
+        pl.speakers = [&] { return std::make_unique<FakeSpeakers>(&music); };
+        pl.microphone = [&] { auto p = std::make_unique<FakeMicrophone>(); mic = p.get(); return p; };
+        Window a(&user.self, &user.net, pu), b(&lender.self, &lender.net, pl);
+        a.m_queryPermissions = [] { return Window::MacPermissions{true, true}; };
+        // Avoid enumerating physical cameras during window construction.
+        b.m_parts.camera = [&] { auto p = std::make_unique<PatternCamera>(); camera = p.get(); return p; };
+        a.show();
+        a.openSetup(lender.self.fingerprint());
+        QCOMPARE(a.chosenRole(), Role::Use);
+        QCOMPARE(a.chosenMode(), Mode::Mirror);
+        a.m_connectBtn->click();
+        QTRY_VERIFY(lender.requested);
+        lender.net.link()->reply(true);
+        QTRY_VERIFY(target && camera && mic && b.m_session && b.m_session->remoteControl());
+        QVERIFY(a.m_remoteDevices->isVisible() && a.m_cameraBtn->isVisible());
+        QVERIFY(!a.m_inUseBox->isVisible() && !camera->t.isActive() && !mic->open);
+        QTRY_VERIFY(([&] { Q_EMIT target->systemAudio("pcm"); QTest::qWait(20); return music.contains("pcm"); })());
+        snapshot(a, prefix + "receiver", lang);
+        const auto findViewer = []() -> DisplayWindow * {
+            for (auto *w : qGuiApp->topLevelWindows())
+                if (w->isVisible()) if (auto *p = qobject_cast<DisplayWindow *>(w)) return p;
+            return nullptr;
+        };
+        a.m_cameraBtn->click();
+        QPointer<DisplayWindow> viewer = findViewer();
+        QVERIFY(viewer && a.m_camRow->isVisible());
+        QTRY_VERIFY(viewer && viewer->videoSize() == QSize(1280, 720));
+        QVERIFY(camera->t.isActive());
+        snapshot(a, prefix + "camera", lang);
+        QVERIFY(viewer->close());
+        QTRY_VERIFY(!camera->t.isActive() && !viewer && !a.m_camRow->isVisible());
+        a.m_cameraBtn->click();
+        QTRY_VERIFY(camera->t.isActive());
+        Q_EMIT camera->report({{"error", "test"}});
+        QTRY_VERIFY(!camera->t.isActive() && a.m_cameraWarning->isVisible());
+        snapshot(a, prefix + "warning", lang);
+        a.m_cameraBtn->click();
+        QTRY_VERIFY(camera->t.isActive() && !a.m_cameraWarning->isVisible());
+        a.m_cameraBtn->click();
+        QTRY_VERIFY(!camera->t.isActive());
+        a.m_cameraBtn->click();
+        QTRY_VERIFY(camera->t.isActive() && !mic->open);
+        viewer = findViewer();
+        QVERIFY(viewer && a.close());
+        QTRY_VERIFY(!user.net.link() && !lender.net.link());
+        QTRY_VERIFY(!target && !camera && !mic && !viewer);
+        QVERIFY(log.contains("close"));
+    }
+#endif
     void windowsAfterDrop()
     {
         PeerSide a, b;

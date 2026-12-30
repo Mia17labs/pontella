@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "Pontella busca y conecta tus equipos en la red local.";
+"NSScreenCaptureUsageDescription" = "Para mostrar la pantalla del Mac en los monitores que te presta el otro equipo.";
+"NSAudioCaptureUsageDescription" = "Para reproducir el sonido del Mac en el otro equipo durante la sesión.";
+"NSCameraUsageDescription" = "Para prestar la cámara del Mac a un programa del equipo conectado.";
+"NSMicrophoneUsageDescription" = "Para prestar el micrófono del Mac a un programa del equipo conectado.";

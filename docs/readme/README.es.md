@@ -8,13 +8,14 @@
 </h1>
 
 <b>Usa los monitores, el teclado, el ratón, la cámara y el sonido de otro equipo por tu propia red.</b><br>
-Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
+Windows, Linux y macOS. Sin cuentas, sin nube y sin cables.
 
 <br>
 
 [English](../../README.md) · **Español** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-333333?style=flat-square&logo=apple)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-Plasma%206-1793D1?style=flat-square&logo=archlinux&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-nativo-FFBC00?style=flat-square&logo=wayland&logoColor=black)<br>
@@ -25,6 +26,8 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-F59E0B?style=flat-square)
 
 **Descargar 0.3.1:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst)
+
+**Pontella para Mac:** [Instalación y permisos](../macos.md) · [Crear la aplicación y el DMG](../macos.md#compilar-y-probar)
 
 [Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/LEEME.md#compilar)
 
@@ -41,13 +44,13 @@ Windows y Linux, en cualquier combinación. Sin cuentas, sin nube y sin cables.
 Funciona en los dos sentidos, y cualquier sistema compatible puede hacer cualquiera de los dos papeles.
 
 > [!NOTE]
-> Pontella está en desarrollo. Probado en equipos reales: Windows ↔ Windows y Windows ↔ Arch Linux. Ubuntu se ha probado sobre todo en máquinas virtuales.
+> Pontella está en desarrollo. Probado en equipos reales: Windows ↔ Windows, Windows ↔ Arch Linux y macOS. Ubuntu se ha probado sobre todo en máquinas virtuales.
 
 ## Qué hace
 
 - 🖥️ **Pantallas de verdad.** Los monitores del otro equipo pasan a ser pantallas del tuyo, cada una con su propio vídeo. O [replica las que ya tienes](#modos-de-pantalla).
 - ⌨️ **Teclado y ratón.** Van con la imagen. Las teclas viajan por posición física, así que vale tu propia distribución.
-- 🎙️ **Cámara, micrófono y altavoces.** Aparecen como dispositivos para cualquier programa, y solo se encienden mientras alguno los usa.
+- 🎙️ **Cámara, micrófono y altavoces.** La cámara y el micrófono se activan bajo demanda. Consulta [qué admite cada sistema](#qué-funciona-en-cada-sistema).
 - 📋 **Un solo portapapeles.** Texto, imágenes, archivos y carpetas enteras de cualquier tamaño. Copia en un lado y pega en el otro. Lo que pasa de 100 MB espera a que lo confirmes, y puedes cortar el portapapeles cuando quieras.
 - 🔒 **Privado.** Todo va cifrado y directo de un equipo al otro. Nada sale de tu red.
 - 🤝 **Se empareja una vez.** Compara un código de seis cifras en las dos pantallas y ya está.
@@ -94,15 +97,15 @@ La aplicación sigue el tema claro u oscuro del sistema y está disponible en es
 
 ## Qué funciona en cada sistema
 
-| | Windows 11 | KDE Plasma 6 | GNOME |
-|---|:---:|:---:|:---:|
-| Prestar monitores, teclado y ratón | ✅ | ✅ | ✅ |
-| Usar los de otro como pantallas nuevas | ✅ | ✅ | ✅ |
-| Replicar | ✅ | ✅ | ✅ |
-| Altavoces | ✅ | ✅ | ✅ |
-| Micrófono virtual | ✅ ¹ | ✅ | ✅ |
-| Cámara virtual | ✅ | ✅ ² | ✅ ² |
-| Portapapeles | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| Prestar monitores, teclado y ratón | ✅ | ✅ | ✅ | ✅ |
+| Usar los de otro como pantallas nuevas | ✅ | ✅ | ✅ | ✅ |
+| Replicar | ✅ | ✅ | ✅ | ✅ |
+| Altavoces | ✅ | ✅ | ✅ | ✅ |
+| Micrófono virtual | ✅ ¹ | ✅ | ✅ | — |
+| Cámara virtual | ✅ | ✅ ² | ✅ ² | Solo visor |
+| Portapapeles | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Micrófono en Windows:** necesita [VB-CABLE](https://vb-audio.com/Cable/), un controlador gratuito que se instala aparte.</sub><br>
 <sub>² **Cámara en Linux:** necesita el módulo `v4l2loopback`. En Ubuntu, el paquete `.deb` lo recomienda, así que `apt` normalmente lo instala también. En Arch es opcional: instala `v4l2loopback-dkms`.</sub>
@@ -117,7 +120,7 @@ Se desarrolla en Arch Linux con Plasma 6, Ubuntu 24.04 y 26.04 con GNOME, y Wind
 | Sin aparatos ni cables | ❌ | ✅ |
 | Copiar y pegar entre equipos | ❌ | ✅ |
 | Gratis y de código abierto | ❌ | ✅ |
-| macOS | ✅ | ❌ |
+| macOS | ✅ | Apple Silicon, macOS 14+ |
 | Imagen sin comprimir ni retraso añadido | ✅ | ❌ |
 
 Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pontella es para trabajar en un buen escritorio sin comprar uno ni mover cables.
@@ -127,6 +130,12 @@ Para juegos rápidos, o para ver la BIOS, sigue siendo mejor un switch KVM. Pont
 Instala Pontella en **los dos** equipos. Descarga la 0.3.1 para [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe), [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb), [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb), [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst), mira [todas las versiones](https://github.com/paell0/pontella/releases) o [hazlo tú](../../app/installers/LEEME.md). Usa la misma versión en los dos.
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
+
+**macOS 14 o posterior, Apple Silicon:** abre la [aplicación y el DMG para Mac](../macos.md), arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Si macOS bloquea la primera apertura de una copia descargada, autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
+
+- Para manejar el otro equipo desde el Mac, elige **Prestarle los míos**. Pulsa **Control + Opción + Esc** para volver al Mac y **Pasar a…** para retomar la sesión.
+- Para manejar el Mac desde otro equipo, abre **Permisos del Mac**, autoriza Grabación de pantalla y Accesibilidad, cierra Pontella y vuelve a abrirla. Elige **Usar sus monitores** y **Replicar** o **Extender**.
+- El sonido del Mac se sigue oyendo mientras se envía al otro equipo. La cámara remota se abre en una ventana que puedes capturar desde OBS.
 
 **Ubuntu**
 ```bash
@@ -149,7 +158,7 @@ pontella --comprobar
 1. **Abre Pontella en los dos equipos**, en la misma red. Cada uno aparece en la lista del otro. Si no aparece, escribe su dirección IP.
 2. **Emparéjalos.** Comprueba que las dos pantallas enseñan las mismas seis cifras y acepta en las dos.
 3. **Conecta.** Elige si quieres *usar sus monitores* o *prestarle los tuyos*, escoge el modo y acepta en el otro equipo.
-4. **Cambia con los dos <kbd>Ctrl</kbd>.** Pulsa a la vez el izquierdo y el derecho para pasar el teclado y el ratón de un equipo al otro.
+4. **Vuelve a tu equipo.** Pulsa los dos <kbd>Ctrl</kbd> a la vez o, en Mac, <kbd>Control</kbd> + <kbd>Opción</kbd> + <kbd>Esc</kbd>.
 
 ## Cómo funciona
 
@@ -172,7 +181,7 @@ flowchart LR
     L <-- "portapapeles" --> U
 ```
 
-Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. Los detalles están en el [protocolo](../../app/PROTOCOLO.md).
+Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena el ratón. Las pantallas las crean KWin y Mutter en Linux, y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) en Windows. En Mac se usa ScreenCaptureKit para capturar la pantalla y VideoToolbox para el vídeo H.264. Los detalles están en el [protocolo](../../app/PROTOCOLO.md).
 
 ## Seguridad y privacidad
 
@@ -183,8 +192,8 @@ Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena
 - **La cámara y el micrófono están apagados** hasta que un programa los usa, y la ventana lo avisa en rojo.
 - **Nada enorme sale sin querer.** Más de 100 MB o de 1000 archivos solo se envían si pulsas «Enviar», y con un clic cortas el portapapeles en los dos sentidos.
 - **Las contraseñas no quedan en el historial del portapapeles** si tu gestor las marca como secretas.
-- **Las actualizaciones van firmadas.** Pontella solo instala una versión nueva si pulsas «Actualizar» y su firma es buena, venga de donde venga.
-- **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. No envía nada tuyo, y las búsquedas automáticas se pueden quitar en el menú Ajustes.
+- **Actualizaciones.** En Windows y Linux, Pontella verifica la firma antes de instalar. En Mac, cierra Pontella y sustituye la aplicación a mano. Es posible que debas volver a autorizarla.
+- **Sin cuentas ni telemetría.** Los paquetes de Windows y Linux consultan si hay una versión nueva en GitHub al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. Puedes desactivar las consultas automáticas en Ajustes. La versión de Mac omite estas consultas.
 
 Los equipos anuncian su nombre y su sistema en la red local para encontrarse. Pontella usa el puerto **47810**, TCP y UDP.
 
@@ -217,7 +226,7 @@ Cuando el equipo que se maneja es Windows, el teclado y el ratón no llegan a la
 <details>
 <summary><b>¿Funciona en X11 o en macOS?</b></summary>
 
-No. En Linux depende de Wayland, y no hay versión para macOS.
+En Linux necesita Wayland. La [versión para Mac](../macos.md) funciona con Apple Silicon. En la guía se detallan los permisos y la puesta en marcha.
 </details>
 
 ## Documentación
@@ -225,6 +234,7 @@ No. En Linux depende de Wayland, y no hay versión para macOS.
 | | |
 |---|---|
 | [Aplicación](../../app/LEEME.md) | Compilar, probar y situarse en el código |
+| [Guía del Mac](../macos.md) | Instalación, permisos, dispositivos y diagnóstico |
 | [Instaladores](../../app/installers/LEEME.md) | Hacer los paquetes de cada sistema |
 | [Protocolo](../../app/PROTOCOLO.md) | Emparejado, sesiones, modos y canales |
 | [Colaborar](../../CONTRIBUTING.md) | Avisar de un problema o proponer un cambio (en inglés) |
@@ -241,5 +251,7 @@ Copyright © 2026 [paell0](https://github.com/paell0)
 Pontella es software libre con la [Licencia Pública General de GNU](../../LICENSE), versión 3 o, si lo prefieres, cualquier posterior (`GPL-3.0-or-later`). Puedes usarla, cambiarla y compartirla; si la distribuyes, modificada o no, tienes que dar el código con la misma licencia. No tiene garantía. Los componentes de terceros que van en el instalador de Windows conservan [sus propias licencias](../../app/installers/licenses/TERCEROS.txt).
 
 ## Agradecimientos
+
+El paquete de Mac incluye [estos componentes de terceros y sus licencias](../../app/macos/TERCEROS.txt).
 
 Pontella se apoya en [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) y [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver).

@@ -61,7 +61,7 @@ public:
     void play(const QByteArray &pcm) override { m_buf.push(pcm); }
 private:
     std::atomic<bool> m_stop = false;
-    AudioBuffer m_buf;
+    AudioJitterBuffer m_buf;
     std::thread m_thread;
 };
 

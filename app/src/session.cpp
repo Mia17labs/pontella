@@ -73,9 +73,9 @@ bool Session::isAllowed(char t, quint16 c, bool pressed)
 {
     if (t != 'b' && t != 'k') return mouseAllowed();
     auto &held = t == 'k' ? m_heldKeys : m_heldButtons;
-    if (!pressed) return held.remove(c); // otherwise it was released when the rules changed
+    if (!pressed) return held.removeOne(c); // otherwise it was released when the rules changed
     if (!(t == 'k' ? keyboardAllowed() : mouseAllowed())) return false;
-    held << c;
+    if (!held.contains(c)) held << c;
     return true;
 }
 
@@ -90,8 +90,11 @@ void Session::allowInput(bool mouse, bool keyboard)
 void Session::updateRules()
 {
     const bool lending = m_role == Role::Lend;
-    const auto releaseAll = [&](char t, QSet<quint16> &held) {
-        for (const auto c : std::exchange(held, {})) {
+    const auto releaseAll = [&](char t, QList<quint16> &held) {
+        // Release a chord in reverse order when permission is withdrawn.
+        const auto pressed = std::exchange(held, {});
+        for (auto it = pressed.crbegin(); it != pressed.crend(); ++it) {
+            const auto c = *it;
             if (lending) { if (m_link) m_link->sendSession(t, packKey(c, false)); }
             else if (m_target) { if (t == 'k') m_target->keyEvent(c, false); else m_target->mouseButton(c, false); }
         }
@@ -100,7 +103,8 @@ void Session::updateRules()
     if (!keyboardAllowed()) releaseAll('k', m_heldKeys);
     if (!lending) {
         if (m_link) m_link->sendSession('c', QByteArray(1, char((mouseAllowed() ? 1 : 0) + (keyboardAllowed() ? 2 : 0))));
-        if (m_target && m_remote && mouseAllowed()) m_target->setControl(true); // if it arrived while disallowed
+        if (m_target && m_remote && (mouseAllowed() || keyboardAllowed()))
+            m_target->setRemoteInput(true, mouseAllowed());
     }
     Q_EMIT changed();
 }
@@ -127,6 +131,19 @@ void Session::startLending()
     if (m_parts.microphone) m_mic = m_parts.microphone();
     if (m_parts.camera) m_camera = m_parts.camera();
     if (m_mic) connect(m_mic.get(), &AudioInput::chunk, this, [this](const QByteArray &d) { if (m_audioCh && m_micOn && m_audioCh->pending() < 40000) m_audioCh->send('n', d); });
+#ifdef Q_OS_MACOS
+    if (m_mic) connect(m_mic.get(), &AudioInput::openFailed, this, [this] {
+        m_micOn = false;
+        Q_EMIT changed();
+        if (m_parts.notify) m_parts.notify("Pontella", tr("Could not open the microphone. Check Microphone access for Pontella."));
+    });
+    if (m_camera) connect(m_camera.get(), &Camera::report, this, [this](const QJsonObject &o) {
+        if (!o.contains("error")) return;
+        m_camOn = false;
+        Q_EMIT changed();
+        if (m_parts.notify) m_parts.notify("Pontella", o["error"].toString());
+    });
+#endif
     if (m_camera) {
         connect(m_camera.get(), &Camera::report, this, [this](const QJsonObject &o) { if (m_camCh) m_camCh->send('j', QJsonDocument(o).toJson(QJsonDocument::Compact)); });
         connect(m_camera.get(), &Camera::frame, this, [this](bool keyframe, const QByteArray &d) {
@@ -210,6 +227,11 @@ void Session::startUsing(const QList<Monitor> &l)
     m_target = m_parts.target ? m_parts.target() : nullptr;
     if (!m_target) { fail(tr("This computer can't use another one's monitors yet.")); return; }
     connect(m_target.get(), &Target::lost, this, &Session::fail);
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden) connect(m_target.get(), &Target::systemAudio, this, [this](const QByteArray &d) {
+        if (m_audioCh && m_audioCh->pending() < 40000) m_audioCh->send('s', d);
+    });
+#endif
     connect(m_target.get(), &Target::packet, this, [this](int n, bool keyframe, const QByteArray &d) {
         auto *c = n >= 0 && n < Monitor::Max ? m_video[n].data() : nullptr;
         if (!c) return;
@@ -249,6 +271,10 @@ void Session::startUsing(const QList<Monitor> &l)
         if (!m_virtAudio->open(m_link->peer().name)) m_virtAudio.reset();
     }
     if (m_virtCam) {
+#ifdef Q_OS_MACOS
+        connect(m_virtCam.get(), &VirtualCamera::videoFailed, this, [this] { m_cameraFailed = true; Q_EMIT changed(); });
+        connect(m_virtCam.get(), &VirtualCamera::needed, this, [this](bool on) { if (on) m_cameraFailed = false; });
+#endif
         connect(m_virtCam.get(), &VirtualCamera::needed, this, [this](bool on) { m_camOn = on; if (m_camCh) m_camCh->send('c', QByteArray(1, on)); Q_EMIT changed(); });
         connect(m_virtCam.get(), &VirtualCamera::setControls, this, [this](const QJsonObject &o) { if (m_camCh) m_camCh->send('a', QJsonDocument(o).toJson(QJsonDocument::Compact)); });
         if (!m_virtCam->open()) m_virtCam.reset();
@@ -274,7 +300,11 @@ void Session::onData(char t, const QByteArray &d)
     case 'w': if (isAllowed('w')) m_target->mouseWheel(readLe<qint16>(d, 0), readLe<qint16>(d, 2)); break;
     case 'b': if (c >= 0x110 && c <= 0x117 && isAllowed('b', c, pressed)) m_target->mouseButton(c, pressed); break;
     case 'k': if (c > 0 && c < 0x100 && isAllowed('k', c, pressed)) m_target->keyEvent(c, pressed); break;
-    case 't': m_remote = !d.isEmpty() && d[0]; if (!m_remote || mouseAllowed()) m_target->setControl(m_remote); Q_EMIT changed(); break;
+    case 't':
+        m_remote = !d.isEmpty() && d[0];
+        if (!m_remote || mouseAllowed() || keyboardAllowed()) m_target->setRemoteInput(m_remote, mouseAllowed());
+        Q_EMIT changed();
+        break;
     default: break;
     }
 }

@@ -14,6 +14,8 @@ The first time it runs, each computer creates a P-256 key and a self-signed cert
 
 Every 2 seconds, each computer sends a JSON message to the local network with `pontella` (version), `id` (8 bytes of the fingerprint), `nombre` (name), `sistema` (system) and `puerto` (port). Whoever hears one replies directly to the sender with its own, marked `respuesta: true`, so it is enough for one of the two firewalls to let them in. Announcements are not verified: they only say where to call.
 
+`sistema` is `windows`, `linux` or `macos` in both announcements and greetings. It is a display label. Peers that only recognize Windows and Linux may label a Mac as Linux. The protocol version and channel formats stay the same.
+
 ## Connection
 
 TLS 1.3 with a certificate on both sides. Each message is 1 byte of type, 4 bytes of length (little endian) and the data, 16 KB at most.
@@ -64,6 +66,8 @@ Only between paired computers, one at a time. The caller checks the fingerprint 
 - `mixto`: it shows its main display on the first monitor and creates displays for the rest.
 
 Except in `extender`, the lender waits for `e` to know how many monitors to cover, and leaves the others alone. The picture may change size midway (the H.264 stream decides) and is fitted without distortion. Mouse movement is in picture pixels.
+
+The Mac converts between Retina pixels and Quartz points locally. It sends `replicar` explicitly when starting a new mirrored session. A missing `modo` still means `extender`.
 
 ## Channels
 

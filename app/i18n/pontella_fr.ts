@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fr" sourcelanguage="en_US">
 <context>
+    <name>Camera</name>
+    <message>
+        <source>Could not open the camera. Check Camera access for Pontella.</source>
+        <translation>Impossible d’ouvrir la caméra. Vérifiez que Pontella est autorisé à l’utiliser.</translation>
+    </message>
+</context>
+<context>
     <name>Desk</name>
     <message>
         <source>Monitor %1</source>
@@ -201,6 +208,10 @@
         <translation>Cet ordinateur ne peut pas encore prêter ses moniteurs.</translation>
     </message>
     <message>
+        <source>Could not open the microphone. Check Microphone access for Pontella.</source>
+        <translation>Impossible d’ouvrir le micro. Vérifiez que Pontella est autorisé à l’utiliser.</translation>
+    </message>
+    <message>
         <source>The system won&apos;t allow the keyboard and mouse to be used.</source>
         <translation>Le système n&apos;autorise pas l&apos;utilisation du clavier et de la souris.</translation>
     </message>
@@ -264,6 +275,14 @@
         <translation>utiliser ceux d&apos;un autre&#xa0;: </translation>
     </message>
     <message>
+        <source>screen recording: </source>
+        <translation>enregistrement de l’écran&#xa0;: </translation>
+    </message>
+    <message>
+        <source>accessibility: </source>
+        <translation>accessibilité&#xa0;: </translation>
+    </message>
+    <message>
         <source>system permission missing: it has to be installed, not just opened</source>
         <translation>autorisation système manquante&#xa0;: il doit être installé, pas seulement lancé</translation>
     </message>
@@ -290,6 +309,34 @@
         <source>The monitors are on loan</source>
         <translation>Les moniteurs sont prêtés</translation>
     </message>
+    <message>
+        <source>Could not encode the display. Try a lower resolution.</source>
+        <translation>Impossible d’encoder l’image de l’écran. Essayez une résolution plus basse.</translation>
+    </message>
+    <message>
+        <source>A display was disconnected. Please reconnect.</source>
+        <translation>Un écran a été débranché. Veuillez vous reconnecter.</translation>
+    </message>
+    <message>
+        <source>Displays are missing.</source>
+        <translation>Il manque des moniteurs.</translation>
+    </message>
+    <message>
+        <source>In Mac permissions, allow Screen Recording and Accessibility for Pontella. Quit and reopen the app.</source>
+        <translation>Dans «&#xa0;Autorisations du Mac&#xa0;», autorisez Pontella à utiliser l’enregistrement de l’écran et l’accessibilité. Quittez l’app et rouvrez-la.</translation>
+    </message>
+    <message>
+        <source>macOS could not create that display. Choose Mirror or lower the resolution.</source>
+        <translation>macOS n’a pas pu créer cet écran. Choisissez «&#xa0;Dupliquer&#xa0;» ou réduisez la résolution.</translation>
+    </message>
+    <message>
+        <source>No video received from macOS. Check Screen Recording access.</source>
+        <translation>Aucune image reçue de macOS. Vérifiez l’autorisation d’enregistrer l’écran.</translation>
+    </message>
+    <message>
+        <source>The requested display is unavailable. Try mirroring.</source>
+        <translation>L’écran demandé est indisponible. Essayez le mode «&#xa0;Dupliquer&#xa0;».</translation>
+    </message>
 </context>
 <context>
     <name>V4lCamera</name>
@@ -308,6 +355,17 @@
     <message>
         <source>Camera error: %1</source>
         <translation>Erreur de caméra&#xa0;: %1</translation>
+    </message>
+</context>
+<context>
+    <name>VirtualCamera</name>
+    <message>
+        <source>Pontella · Waiting for the camera…</source>
+        <translation>Pontella · En attente de la caméra…</translation>
+    </message>
+    <message>
+        <source>Pontella · Remote camera</source>
+        <translation>Pontella · Caméra distante</translation>
     </message>
 </context>
 <context>
@@ -576,6 +634,58 @@
         <translation>Rechercher les &amp;mises à jour automatiquement</translation>
     </message>
     <message>
+        <source>Mac permissions</source>
+        <translation>Autorisations du Mac</translation>
+    </message>
+    <message>
+        <source>Use another computer’s monitors</source>
+        <translation>Utiliser les moniteurs d’un autre ordinateur</translation>
+    </message>
+    <message>
+        <source>Screen Recording shares your Mac’s screen and audio. Accessibility lets the other computer control your Mac during the session.</source>
+        <translation>L’enregistrement de l’écran partage l’image et le son du Mac. L’accessibilité permet à l’autre ordinateur de contrôler votre Mac pendant la session.</translation>
+    </message>
+    <message>
+        <source>Screen recording allowed</source>
+        <translation>Enregistrement de l’écran autorisé</translation>
+    </message>
+    <message>
+        <source>Allow screen recording</source>
+        <translation>Autoriser l’enregistrement de l’écran</translation>
+    </message>
+    <message>
+        <source>Accessibility allowed</source>
+        <translation>Accessibilité autorisée</translation>
+    </message>
+    <message>
+        <source>Allow accessibility</source>
+        <translation>Autoriser l’accessibilité</translation>
+    </message>
+    <message>
+        <source>Quit and reopen Pontella after changing permissions.</source>
+        <translation>Après avoir modifié les autorisations, quittez Pontella et rouvrez l’app.</translation>
+    </message>
+    <message>
+        <source>Lend your Mac’s monitors</source>
+        <translation>Prêter les moniteurs de votre Mac</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc to return to your Mac. Camera and microphone access will be requested when needed.</source>
+        <translation>Appuyez sur Contrôle + Option + Échap pour revenir au Mac. L’accès à la caméra et au micro sera demandé au besoin.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Par défaut du système</translation>
+    </message>
+    <message>
+        <source>Selected camera unavailable</source>
+        <translation>Caméra sélectionnée indisponible</translation>
+    </message>
+    <message>
         <source>Clipboard</source>
         <translation>Presse-papiers</translation>
     </message>
@@ -586,6 +696,14 @@
     <message>
         <source>Put on clipboard</source>
         <translation>Mettre dans le presse-papiers</translation>
+    </message>
+    <message>
+        <source>No video received. Check the camera and its permissions on the other computer.</source>
+        <translation>Aucune image reçue. Vérifiez la caméra et ses autorisations sur l’autre ordinateur.</translation>
+    </message>
+    <message>
+        <source>Option</source>
+        <translation>Option</translation>
     </message>
     <message>
         <source>A new version is available: Pontella %1</source>
@@ -780,6 +898,14 @@
         <translation>Ainsi que son clavier et sa souris, qui contrôleront cet ordinateur, et sa caméra, son son et le presse-papiers.</translation>
     </message>
     <message>
+        <source>The other computer will be able to control your Mac with its keyboard and mouse. Your display, audio and clipboard will be shared.</source>
+        <translation>L’autre ordinateur pourra contrôler votre Mac avec son clavier et sa souris. Votre écran, votre son et votre presse-papiers seront partagés.</translation>
+    </message>
+    <message>
+        <source>You’ll share your displays, keyboard, mouse, audio and clipboard. The other computer can also request access to your camera and microphone.</source>
+        <translation>Vous partagerez vos moniteurs, votre clavier, votre souris, le son et le presse-papiers. L’autre ordinateur pourra aussi demander l’accès à votre caméra et à votre micro.</translation>
+    </message>
+    <message>
         <source>Accept</source>
         <translation>Accepter</translation>
     </message>
@@ -830,6 +956,14 @@
     <message>
         <source>Its main monitor shows your screen and the rest extend it. If it only has one, nothing is extended.</source>
         <translation>Son moniteur principal affiche votre écran et les autres l&apos;étendent. S&apos;il n&apos;en a qu&apos;un, rien n&apos;est étendu.</translation>
+    </message>
+    <message>
+        <source> You’ll also share your audio and clipboard. The other computer can request access to your camera and microphone.</source>
+        <translation> Vous partagerez aussi le son et le presse-papiers. L’autre ordinateur pourra demander l’accès à votre caméra et à votre micro.</translation>
+    </message>
+    <message>
+        <source> You also share your Mac’s audio and clipboard.</source>
+        <translation> Vous partagez aussi le son et le presse-papiers du Mac.</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1030,6 +1164,18 @@
     <message>
         <source>The other computer&apos;s microphone is open</source>
         <translation>Le micro de l&apos;autre ordinateur est ouvert</translation>
+    </message>
+    <message>
+        <source>Close camera</source>
+        <translation>Fermer la caméra</translation>
+    </message>
+    <message>
+        <source>View camera in a window</source>
+        <translation>Voir la caméra dans une fenêtre</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc or both Ctrl keys to return to your Mac.</source>
+        <translation>Appuyez sur Contrôle + Option + Échap ou sur les deux touches Ctrl pour revenir au Mac.</translation>
     </message>
     <message>
         <source>Press Left Ctrl and Right Ctrl together to switch computers.</source>

@@ -8,13 +8,14 @@
 </h1>
 
 <b>通过自己的网络，使用另一台电脑的显示器、键盘、鼠标、摄像头和声音。</b><br>
-Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线缆。
+Windows、Linux 和 macOS 可任意组合。无需账号，无需云服务，无需线缆。
 
 <br>
 
 [English](../../README.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-333333?style=flat-square&logo=apple)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-Plasma%206-1793D1?style=flat-square&logo=archlinux&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-%E5%8E%9F%E7%94%9F-FFBC00?style=flat-square&logo=wayland&logoColor=black)<br>
@@ -25,6 +26,8 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 ![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E5%BC%80%E5%8F%91%E4%B8%AD-F59E0B?style=flat-square)
 
 **[下载](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+
+**Pontella Mac 版：** [构建应用和 DMG](../building.md#macos) · [西班牙语指南](../macos.md)
 
 [功能](#功能) · [显示模式](#显示模式) · [还是 KVM 切换器？](#pontella-还是-kvm-切换器) · [安装](#安装) · [快速上手](#快速上手) · [安全与隐私](#安全与隐私) · [常见问题](#常见问题) · [自行编译](../building.md)
 
@@ -41,13 +44,13 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 它可以双向使用，任何受支持的系统都可以担任任意一方。
 
 > [!NOTE]
-> Pontella 仍在积极开发中。已在实体硬件上测试：Windows ↔ Windows 和 Windows ↔ Arch Linux。Ubuntu 目前主要在虚拟机中测试。
+> Pontella 仍在积极开发中。已在实体硬件上测试：Windows ↔ Windows、Windows ↔ Arch Linux 和 macOS。Ubuntu 目前主要在虚拟机中测试。
 
 ## 功能
 
 - 🖥️ **真正的扩展屏幕。** 另一台电脑的显示器会成为你的显示器，每台都有独立的视频流；你也可以[镜像现有屏幕](#显示模式)。
 - ⌨️ **键盘和鼠标。** 随画面一起切换。按键按物理位置传输，因此仍沿用你自己的键盘布局。
-- 🎙️ **摄像头、麦克风和扬声器。** 它们会作为普通设备出现，任何应用都能使用，且摄像头和麦克风只在应用使用时才会开启。
+- 🎙️ **摄像头、麦克风和扬声器。** 摄像头和麦克风按需启动。下表列出了各系统支持的功能。
 - 📋 **共用剪贴板。** 支持任意大小的文本、图片、文件和整个文件夹。在一边复制，在另一边粘贴。超过 100 MB 的内容会等待你确认后再发送，你也可以随时关闭剪贴板。
 - 🔒 **原生隐私保护。** 所有数据都经过加密，在两台电脑之间直接传输，不会离开你的网络。
 - 🤝 **配对一次即可。** 核对两台电脑屏幕上的六位数字，仅此而已。
@@ -94,15 +97,15 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 
 ## 平台支持
 
-| | Windows 11 | KDE Plasma 6 | GNOME |
-|---|:---:|:---:|:---:|
-| 借出显示器、键盘和鼠标 | ✅ | ✅ | ✅ |
-| 将另一台电脑的显示器用作新屏幕 | ✅ | ✅ | ✅ |
-| 镜像 | ✅ | ✅ | ✅ |
-| 扬声器 | ✅ | ✅ | ✅ |
-| 虚拟麦克风 | ✅ ¹ | ✅ | ✅ |
-| 虚拟摄像头 | ✅ | ✅ ² | ✅ ² |
-| 剪贴板 | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| 借出显示器、键盘和鼠标 | ✅ | ✅ | ✅ | ✅ |
+| 将另一台电脑的显示器用作新屏幕 | ✅ | ✅ | ✅ | ✅ |
+| 镜像 | ✅ | ✅ | ✅ | ✅ |
+| 扬声器 | ✅ | ✅ | ✅ | ✅ |
+| 虚拟麦克风 | ✅ ¹ | ✅ | ✅ | — |
+| 虚拟摄像头 | ✅ | ✅ ² | ✅ ² | 仅查看窗口 |
+| 剪贴板 | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Windows 上的麦克风：** 需要单独安装免费驱动 [VB-CABLE](https://vb-audio.com/Cable/)。</sub><br>
 <sub>² **Linux 上的摄像头：** 需要 `v4l2loopback` 模块。在 Ubuntu 上，`.deb` 包将其列为推荐依赖，`apt` 通常会一并安装。在 Arch 上为可选依赖，请安装 `v4l2loopback-dkms`。</sub>
@@ -117,7 +120,7 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 | 无需额外硬件或线缆 | ❌ | ✅ |
 | 电脑之间复制粘贴 | ❌ | ✅ |
 | 免费且开源 | ❌ | ✅ |
-| macOS | ✅ | ❌ |
+| macOS | ✅ | Apple Silicon, macOS 14+ |
 | 无压缩画面、无额外延迟 | ✅ | ❌ |
 
 如果要玩快节奏游戏，或需要查看 BIOS，KVM 切换器仍是更好的选择。Pontella 适合在舒适的桌面上办公，不必额外购买设备，也不用拔插线缆。
@@ -127,6 +130,12 @@ Windows 和 Linux 可任意组合。无需账号，无需云服务，无需线�
 请在**两台**电脑上都安装 Pontella。你可以从[最新发布页面](https://github.com/paell0/pontella/releases/latest)下载 Windows、Ubuntu 24.04 / 26.04 和 Arch Linux 的安装包，查看[所有发布版本](https://github.com/paell0/pontella/releases)，或[自行编译](../building.md#packages)。两台电脑请使用相同版本。
 
 **Windows**：运行 `Pontella-<version>-instalador.exe`。安装程序尚未签名，因此 SmartScreen 会发出警告。
+
+**macOS 14 及以上，Apple Silicon：** 打开 [Mac 应用和 DMG](../macos.md)，将 **Pontella** 拖入 **应用程序**，推出磁盘映像并打开应用。请在可信网络中允许访问本地网络和接受传入连接。如果 macOS 阻止首次打开下载的副本，请在 **系统设置 → 隐私与安全性** 中允许打开。
+
+- 要从 Mac 控制另一台电脑，请选择 **借出我的设备**，按 **Control + Option + Esc** 返回 Mac。
+- 要从另一台电脑控制 Mac，请打开 **Mac 权限**，允许屏幕录制和辅助功能，重新打开 Pontella，然后选择 **镜像** 或 **扩展**。
+- Mac 会在本地播放系统声音，同时将其发送到另一台电脑。远程摄像头在窗口中显示，可在 OBS 中捕获。
 
 **Ubuntu**
 ```bash
@@ -149,7 +158,7 @@ pontella --check
 1. 在同一网络中的**两台电脑上打开 Pontella**。双方会出现在彼此的列表中；如果没有看到对方，请输入它的 IP 地址。
 2. **配对。** 确认两边屏幕显示的六位数字相同，然后在两边都点击接受。
 3. **连接。** 选择“使用对方的显示器”或“借出我的显示器”，挑选一个显示模式，然后在另一台电脑上接受。
-4. **用左右 <kbd>Ctrl</kbd> 键切换。** 同时按下左、右 <kbd>Ctrl</kbd> 键，即可在两台电脑之间切换键盘和鼠标。
+4. **返回自己的电脑。** 同时按左右 <kbd>Ctrl</kbd> 键，或在 Mac 上按 <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Esc</kbd>。
 
 ## 工作原理
 
@@ -172,7 +181,7 @@ flowchart LR
     L <-- "剪贴板" --> U
 ```
 
-每个大流量通道都有独立的 TLS 连接，因此传输大文件不会卡住鼠标。屏幕在 Linux 上通过 KWin 和 Mutter 创建，在 Windows 上通过 [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 创建。更多细节见[协议说明](../protocol.md)。
+每个大流量通道都有独立的 TLS 连接，因此传输大文件不会卡住鼠标。屏幕在 Linux 上通过 KWin 和 Mutter 创建，在 Windows 上通过 [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 创建。Mac 使用 ScreenCaptureKit 捕获屏幕，并使用 VideoToolbox 进行 H.264 编码。 更多细节见[协议说明](../protocol.md)。
 
 ## 安全与隐私
 
@@ -183,8 +192,8 @@ flowchart LR
 - **摄像头和麦克风默认关闭**，直到有应用使用时才开启，窗口会以红色标出提示。
 - **不会误传大文件。** 超过 100 MB 或 1000 个文件只有在你点击“发送”后才会传出，一键即可双向关闭剪贴板。
 - **密码不会留在剪贴板历史中**，只要你的密码管理器将其标记为机密内容。
-- **更新均经过签名。** 无论安装包从何处下载，Pontella 只会在你点击“更新”且签名校验有效时才安装新版本。
-- **没有服务器、账号或遥测。** 它唯一访问互联网的操作就是向 GitHub 查询是否有新版本（启动时、每天一次、会话结束时以及你手动检查时）。不会发送任何关于你的信息，自动检查也可以在“设置”菜单中关闭。
+- **更新。** 在 Windows 和 Linux 上，Pontella 会在安装前验证更新签名。在 Mac 上，请关闭 Pontella 并手动替换应用，可能需要重新授权。
+- **无账号、无遥测。** Windows 和 Linux 安装包会在启动时、每天一次、会话结束时以及按需向 GitHub 检查新版本。可在设置中关闭自动检查。Mac 版不会进行这些检查。
 
 电脑会在局域网内广播自己的名称和系统以便彼此发现。Pontella 使用 **47810** 端口（TCP 和 UDP）。
 
@@ -217,7 +226,7 @@ flowchart LR
 <details>
 <summary><b>支持 X11 或 macOS 吗？</b></summary>
 
-不支持。Linux 上依赖 Wayland，且没有 macOS 版本。
+Linux 上需要 Wayland。[macOS 版](../macos.md) 可在 Apple Silicon 上运行。权限和设置说明见指南。
 </details>
 
 ## 文档
@@ -225,6 +234,7 @@ flowchart LR
 | | |
 |---|---|
 | [编译构建](../building.md) | 编译、打包、测试以及代码结构导览 |
+| [Mac 指南](../macos.md) | 安装、权限、设备与诊断 |
 | [协议说明](../protocol.md) | 配对、会话、模式与通道 |
 | [参与贡献](../../CONTRIBUTING.md) | 报告问题或提交修改建议 |
 | [安全策略](../../SECURITY.md) | 私下报告安全漏洞 |
@@ -239,6 +249,8 @@ Copyright © 2026 [paell0](https://github.com/paell0)
 Pontella 是自由软件，依据 [GNU 通用公共许可证](../../LICENSE)第 3 版或（由你选择的）任何更高版本（`GPL-3.0-or-later`）发布。你可以自由使用、修改和分享；如果你分发本软件（无论是否修改），都必须在同一许可证下提供源代码。本软件不提供任何担保。Windows 安装程序中的第三方组件仍沿用[各自的许可证](../../app/installers/licenses/TERCEROS.txt)。
 
 ## 致谢
+
+Mac 软件包包含[这些第三方组件及其许可证](../../app/macos/TERCEROS.txt)。
 
 Pontella 基于 [Qt](https://www.qt.io/)、[FFmpeg](https://ffmpeg.org/)、[OpenSSL](https://www.openssl.org/)、[PipeWire](https://pipewire.org/)、[KPipeWire](https://invent.kde.org/plasma/kpipewire)、[v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) 和 [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) 构建。
 

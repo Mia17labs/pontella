@@ -6,6 +6,7 @@ The application lives in [`app/`](../app). `arch/` and `windows/` hold the origi
 
 - [Requirements](#requirements)
 - [Compile](#compile)
+- [macOS](#macos)
 - [Packages](#packages)
 - [Tests](#tests)
 - [Translations](#translations)
@@ -63,6 +64,22 @@ sudo ./install-system.sh   # once: virtual camera, Wi-Fi, both Ctrl keys, firewa
 
 The second command gathers everything needed to run it into one folder.
 
+### macOS
+
+The Mac version targets **Apple Silicon and macOS 14 or later**. Install Xcode Command Line Tools with a recent SDK and Python 3 with `venv` and `pip`. From `app/`:
+
+```bash
+./macos/setup.sh
+./macos/build.sh
+./macos/package.sh
+```
+
+`setup.sh` downloads Qt 6.11.3 and builds OpenSSL, pkgconf, x264 and a minimal FFmpeg with H.264 and VideoToolbox. It checks the source archive hashes. The tools, downloads, staged libraries and build folder live in `~/Library/Caches/pontella-build/`. Set `PONTELLA_CACHE` to an absolute path for all three commands to relocate them. `JOBS` controls build parallelism. No administrator privileges are required.
+
+`build.sh` builds Release and runs both CTest suites offscreen. `package.sh` collects the arm64 libraries and Qt plugins, signs the app and checks its dependencies and English and Spanish diagnostics. It creates `Pontella.app`, `Pontella-<version>-macOS-arm64.dmg` and its `.sha256` checksum in `dist/<version>/` at the repository root. Supply another directory as the first argument for a second build. Drag the app into Applications and run `/Applications/Pontella.app/Contents/MacOS/Pontella --check` for diagnostics.
+
+The Mac app uses Qt Widgets with Cocoa and Objective-C++. Grant Local Network access. To let a peer control the Mac, grant Screen Recording and Accessibility, quit and reopen Pontella. **Mirror** uses ScreenCaptureKit. **Extend** and **Mirror and extend** create temporary displays with CoreGraphics. Remote video from a camera opens in a viewer. See the [Mac guide in Spanish](macos.md) for details.
+
 ## Packages
 
 Run these from `app/installers/`. See [app/installers/README.md](../app/installers/README.md) for details.
@@ -70,6 +87,7 @@ Run these from `app/installers/`. See [app/installers/README.md](../app/installe
 | System | Command | Notes |
 |---|---|---|
 | Windows | `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compiled> <output>` | After `build.cmd`. Needs Inno Setup 7.0.2 or later. Not signed |
+| macOS | `../macos/package.sh [output]` | After [setup and build](#macos). Updates are manual |
 | Ubuntu | `./build-deb.sh [output]` | Once on each release: the 24.04 package doesn't work on 26.04 |
 | Arch Linux | `BUILDDIR=/tmp/pontella makepkg -s` | The virtual camera needs `v4l2loopback-dkms` and your kernel headers |
 
@@ -93,6 +111,9 @@ By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `
 | `PONTELLA_MODE=replicar` or `mixto` | Mirror, or mirror and extend |
 | `PONTELLA_MONITORS=1920x1080,1280x1024` | Pretends these are the monitors being lent |
 | `PONTELLA_ALL=fake` | Simulated camera, microphone and speakers |
+| `PONTELLA_VIRTUAL_MAC=1` | Opt into [temporary-display tests](macos.md#compilar-y-probar) under Cocoa. Run `tests-mac virtualScreen mirrorVirtualScreen`, then `tests macVirtualSession` |
+
+On macOS, `tests-mac` covers the video encoder, decoder, audio conversion, synthetic input, a private pasteboard and the camera viewer. `tests macPermissions macReceiver` exercises the permission prompts and session controls with simulated devices. For a local app smoke test, `PONTELLA_LOOPBACK=1` with `--dir <temporary-directory> --port 0` binds the listener to localhost and disables LAN announcements.
 
 > [!WARNING]
 > `PONTELLA_ALL=1` turns on the real camera and microphone and changes your clipboard, which it restores at the end. `PONTELLA_VISIBLE=seconds tests visible` takes over your screens, keyboard and mouse. Use a virtual machine.
@@ -113,7 +134,8 @@ Pontella uses the first language in your system's list that it knows, or English
 | `src/channel.*` | A separate connection for each heavy stream |
 | `src/session.*` | What is shared while connected |
 | `src/capture*` | Lending side: keyboard, mouse and monitor list |
-| `src/display.*` | Lending side: decodes with FFmpeg and draws with OpenGL, one thread per monitor |
+| `src/display.*` | Lending side: one FFmpeg decoder thread per monitor, OpenGL on Windows and Linux |
+| `src/macos/` | AppKit input, ScreenCaptureKit, VideoToolbox, AVFoundation, AudioToolbox, NSPasteboard and temporary displays |
 | `src/target*` | Using side: virtual or mirrored displays, video, keyboard and mouse (`_kwin`, `_gnome`, `_win`) |
 | `src/video_linux.*`, `src/video_win.*` | Getting each display's picture and compressing it |
 | `src/service_win.*`, `src/virtual_displays_win.*` | `pontella-pantallas`, the Windows service that creates virtual monitors |
@@ -138,7 +160,7 @@ The version lives in `app/CMakeLists.txt`, and the packages take it from there. 
 
 To release: move those notes to the new version, update `app/CMakeLists.txt` and `pkgver` in the `PKGBUILD`, commit, and tag that commit with `git tag -a v0.2.0`. A change that breaks the protocol also raises `Link::Version`.
 
-Then put the four packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. Without it, nobody is told about the new version.
+Then put the four Windows and Linux packages in one folder and sign them with `app/installers/sign.sh <folder>`. It writes `actualizar.json`: upload it to the release along with the packages, **with the same file names**. The Mac version does not use this update channel.
 
 ### Update signatures
 

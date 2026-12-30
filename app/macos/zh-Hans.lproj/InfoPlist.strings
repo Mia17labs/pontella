@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "Pontella 会在局域网中查找并连接你的电脑。";
+"NSScreenCaptureUsageDescription" = "在另一台电脑借出的显示器上显示 Mac 的屏幕。";
+"NSAudioCaptureUsageDescription" = "在会话期间通过另一台电脑播放 Mac 的音频。";
+"NSCameraUsageDescription" = "与已连接电脑上的应用共享 Mac 的摄像头。";
+"NSMicrophoneUsageDescription" = "与已连接电脑上的应用共享 Mac 的麦克风。";

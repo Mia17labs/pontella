@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-void AudioBuffer::push(const QByteArray &pcm)
+void AudioJitterBuffer::push(const QByteArray &pcm)
 {
     const QMutexLocker lock(&m_mu);
     const auto *s = reinterpret_cast<const qint16 *>(pcm.constData());
@@ -11,7 +11,7 @@ void AudioBuffer::push(const QByteArray &pcm)
         for (int k = 0; k < 2; ++k) m_buf[size_t((m_w % Size) * 2 + k)] = float(s[i * 2 + k]) / 32768;
 }
 
-void AudioBuffer::pop(float *out, int n)
+void AudioJitterBuffer::pop(float *out, int n)
 {
     const QMutexLocker lock(&m_mu);
     m_clock += n;
@@ -39,4 +39,4 @@ void AudioBuffer::pop(float *out, int n)
     }
 }
 
-AudioBuffer::Stats AudioBuffer::stats() const { const QMutexLocker lock(&m_mu); return {m_underruns, m_avg / 48, m_target / 48.}; }
+AudioJitterBuffer::Stats AudioJitterBuffer::stats() const { const QMutexLocker lock(&m_mu); return {m_underruns, m_avg / 48, m_target / 48.}; }

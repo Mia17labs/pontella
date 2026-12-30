@@ -3,6 +3,8 @@
 #include "window.h"
 #ifdef Q_OS_WIN
 #include "virtual_displays_win.h"
+#elif defined(Q_OS_MACOS)
+#include "macos/mac.h"
 #endif
 #include <QApplication>
 #include <QCommandLineParser>
@@ -46,7 +48,15 @@ static int runPontella(QApplication &a)
         QTextStream out(stdout);
         out << Strings::tr("encryption: ") << (QSslSocket::supportsSsl() ? QSslSocket::activeBackend() + ", " + QSslSocket::sslLibraryVersionString() : Strings::tr("no")) << "\n" << Strings::tr("lend monitors: ") << (Capture::available() ? Strings::tr("yes") : Strings::tr("no"));
         const bool canUse = Target::available();
+#ifdef Q_OS_MACOS
+        const auto status = [](bool on) { return on ? Strings::tr("yes") : Strings::tr("no"); };
+        const bool recording = Mac::canRecord(), control = Mac::canControl();
+        out << "\n" << Strings::tr("use another one's: ") << status(canUse && recording && control)
+            << "\n" << Strings::tr("screen recording: ") << status(recording)
+            << "\n" << Strings::tr("accessibility: ") << status(control) << Qt::endl;
+#else
         out << "\n" << Strings::tr("use another one's: ") << (!canUse ? Strings::tr("no") : Target::create(self.dir())->hasPermission() ? Strings::tr("yes") : Strings::tr("system permission missing: it has to be installed, not just opened")) << Qt::endl;
+#endif
 #ifdef Q_OS_WIN
         out << Strings::tr("create new displays: ") << (VirtualDisplays::available() ? Strings::tr("yes") : Strings::tr("no, the service is missing; mirror only")) << Qt::endl;
 #endif
@@ -56,12 +66,14 @@ static int runPontella(QApplication &a)
     if (!self.prepare(&error)) { QMessageBox::critical(nullptr, "Pontella", error); return 1; }
     if (lang.isEmpty() && !self.language().isEmpty()) Language::apply(self.language());
     Network net(&self);
-    if (!net.listen(p.value(portOpt).toUShort())) {
+    // Test the packaged GUI with a separate identity and no LAN announcements.
+    const bool loopback = p.isSet(dirOpt) && qEnvironmentVariableIntValue("PONTELLA_LOOPBACK") == 1;
+    if (!net.listen(p.value(portOpt).toUShort(), loopback)) {
         QMessageBox::critical(nullptr, "Pontella", Strings::tr("Pontella is already open, or another program is using port %1.").arg(p.value(portOpt)));
         return 1;
     }
     net.setCapabilities(Capture::available(), Target::available());
-    net.announce(true);
+    if (!loopback) net.announce(true);
     Session::Parts parts;
     parts.target = [&self] { return Target::create(self.dir()); };
     parts.hidden = p.isSet(hiddenOpt);
@@ -76,18 +88,23 @@ static int runPontella(QApplication &a)
         parts.notify = &notifySystem;
     }
     if (parts.hidden) parts.capture = [] { return std::make_unique<NullCapture>(); };
-    Updater updater(parts.hidden ? QString() : Updater::installedPackage());
+#ifdef Q_OS_MACOS
+    if (parts.hidden) parts.target = [] { return Mac::targetWithoutInput(); };
+#endif
+    std::unique_ptr<Updater> updater;
+    const auto package = parts.hidden ? QString() : Updater::installedPackage();
+    if (!package.isEmpty()) updater = std::make_unique<Updater>(package);
     // Changing the language replaces the window: its texts are set when it is built
     std::unique_ptr<Window> w;
     std::function<void()> open = [&] {
-        auto next = std::make_unique<Window>(&self, &net, parts, &updater);
+        auto next = std::make_unique<Window>(&self, &net, parts, updater.get());
         QObject::connect(next.get(), &Window::languageChosen, &a, [&] { Language::apply(self.language()); open(); }, Qt::QueuedConnection);
         if (w) next->restoreGeometry(w->saveGeometry());
         next->show();
         w = std::move(next);
     };
     open();
-    updater.setEnabled(self.checkUpdates());
+    if (updater) updater->setEnabled(self.checkUpdates());
     return a.exec();
 }
 

@@ -157,7 +157,7 @@ private:
     }
     const QString m_marker;
     std::atomic<bool> m_stop = false, m_inUse = false;
-    AudioBuffer m_buf;
+    AudioJitterBuffer m_buf;
     std::thread m_loopback, m_voice, m_watch;
 };
 

@@ -3,6 +3,7 @@
 | Archivo | Qué hace |
 |---|---|
 | `build-installer.cmd`, `pontella.iss` | Windows, con Inno Setup 7.0.2 o posterior |
+| `../macos/package.sh` | Aplicación e imagen de disco para Mac con Apple Silicon |
 | `build-deb.sh` | Ubuntu y Debian: `.deb` |
 | `PKGBUILD`, `pontella.install` | Arch |
 | `stage.sh` | los archivos del paquete, comunes a Linux |
@@ -13,6 +14,7 @@
 | `licenses/` | las de las bibliotecas que van en el instalador de Windows |
 
 ## Hacerlos
+- **macOS 14 o posterior:** `../macos/package.sh [salida]`, tras [preparar y compilar](../../docs/macos.md#compilar-y-probar). El DMG incluye la aplicación autónoma con su enlace a Aplicaciones e instrucciones en español e inglés. La actualización es manual.
 - **Windows:** `.\build-installer.cmd <Qt> <OpenSSL> <FFmpeg> <compilado> <salida>`, después de `..\build.cmd`. El instalador no va firmado: SmartScreen avisará.
 - **Ubuntu:** `./build-deb.sh [salida]`, una vez en cada versión (el paquete de 24.04 no vale en 26.04). Hace falta lo que dice `../LEEME.md` para compilar. En 26.04, para que Plasma pueda usar, también `extra-cmake-modules libkf6guiaddons-dev plasma-wayland-protocols`. Se instala con `sudo apt install ./pontella_*.deb`.
 - **Arch:** `BUILDDIR=/tmp/pontella makepkg -s`, y `sudo pacman -U pontella-*.pkg.tar.zst`. La cámara virtual es opcional: `v4l2loopback-dkms` y las cabeceras del núcleo.

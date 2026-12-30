@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_TW" sourcelanguage="en_US">
 <context>
+    <name>Camera</name>
+    <message>
+        <source>Could not open the camera. Check Camera access for Pontella.</source>
+        <translation>無法開啟相機。請檢查 Pontella 的相機使用權限。</translation>
+    </message>
+</context>
+<context>
     <name>Desk</name>
     <message>
         <source>Monitor %1</source>
@@ -201,6 +208,10 @@
         <translation>這台電腦目前還無法借出螢幕。</translation>
     </message>
     <message>
+        <source>Could not open the microphone. Check Microphone access for Pontella.</source>
+        <translation>無法開啟麥克風。請檢查 Pontella 的麥克風使用權限。</translation>
+    </message>
+    <message>
         <source>The system won&apos;t allow the keyboard and mouse to be used.</source>
         <translation>系統不允許使用鍵盤和滑鼠。</translation>
     </message>
@@ -264,6 +275,14 @@
         <translation>使用另一台電腦的螢幕：</translation>
     </message>
     <message>
+        <source>screen recording: </source>
+        <translation>螢幕錄製：</translation>
+    </message>
+    <message>
+        <source>accessibility: </source>
+        <translation>輔助使用：</translation>
+    </message>
+    <message>
         <source>system permission missing: it has to be installed, not just opened</source>
         <translation>缺少系統權限：必須安裝，不能只直接開啟</translation>
     </message>
@@ -290,6 +309,34 @@
         <source>The monitors are on loan</source>
         <translation>螢幕正在借出中</translation>
     </message>
+    <message>
+        <source>Could not encode the display. Try a lower resolution.</source>
+        <translation>無法將螢幕畫面編碼。請試著降低解析度。</translation>
+    </message>
+    <message>
+        <source>A display was disconnected. Please reconnect.</source>
+        <translation>有螢幕已中斷連接。請重新連線。</translation>
+    </message>
+    <message>
+        <source>Displays are missing.</source>
+        <translation>缺少螢幕。</translation>
+    </message>
+    <message>
+        <source>In Mac permissions, allow Screen Recording and Accessibility for Pontella. Quit and reopen the app.</source>
+        <translation>請在「Mac 權限」中允許 Pontella 使用「螢幕錄製」和「輔助使用」，然後結束並重新開啟 App。</translation>
+    </message>
+    <message>
+        <source>macOS could not create that display. Choose Mirror or lower the resolution.</source>
+        <translation>macOS 無法建立此顯示器。請選擇「同步顯示」或降低解析度。</translation>
+    </message>
+    <message>
+        <source>No video received from macOS. Check Screen Recording access.</source>
+        <translation>未收到來自 macOS 的畫面。請檢查螢幕錄製權限。</translation>
+    </message>
+    <message>
+        <source>The requested display is unavailable. Try mirroring.</source>
+        <translation>要求的螢幕無法使用。請試試同步顯示。</translation>
+    </message>
 </context>
 <context>
     <name>V4lCamera</name>
@@ -308,6 +355,17 @@
     <message>
         <source>Camera error: %1</source>
         <translation>相機錯誤：%1</translation>
+    </message>
+</context>
+<context>
+    <name>VirtualCamera</name>
+    <message>
+        <source>Pontella · Waiting for the camera…</source>
+        <translation>Pontella · 正在等候相機…</translation>
+    </message>
+    <message>
+        <source>Pontella · Remote camera</source>
+        <translation>Pontella · 遠端相機</translation>
     </message>
 </context>
 <context>
@@ -576,6 +634,58 @@
         <translation>自動檢查更新(&amp;U)</translation>
     </message>
     <message>
+        <source>Mac permissions</source>
+        <translation>Mac 權限</translation>
+    </message>
+    <message>
+        <source>Use another computer’s monitors</source>
+        <translation>使用另一部電腦的螢幕</translation>
+    </message>
+    <message>
+        <source>Screen Recording shares your Mac’s screen and audio. Accessibility lets the other computer control your Mac during the session.</source>
+        <translation>「螢幕錄製」可共享 Mac 的畫面和音訊。「輔助使用」可讓另一部電腦在連線期間控制你的 Mac。</translation>
+    </message>
+    <message>
+        <source>Screen recording allowed</source>
+        <translation>已允許螢幕錄製</translation>
+    </message>
+    <message>
+        <source>Allow screen recording</source>
+        <translation>允許螢幕錄製</translation>
+    </message>
+    <message>
+        <source>Accessibility allowed</source>
+        <translation>已允許輔助使用</translation>
+    </message>
+    <message>
+        <source>Allow accessibility</source>
+        <translation>允許輔助使用</translation>
+    </message>
+    <message>
+        <source>Quit and reopen Pontella after changing permissions.</source>
+        <translation>更改權限後，請結束並重新開啟 Pontella。</translation>
+    </message>
+    <message>
+        <source>Lend your Mac’s monitors</source>
+        <translation>借出 Mac 的螢幕</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc to return to your Mac. Camera and microphone access will be requested when needed.</source>
+        <translation>按下 Control + Option + Esc 即可返回 Mac。需要使用相機和麥克風時，系統會要求相應的權限。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>系統預設</translation>
+    </message>
+    <message>
+        <source>Selected camera unavailable</source>
+        <translation>所選的相機無法使用</translation>
+    </message>
+    <message>
         <source>Clipboard</source>
         <translation>剪貼簿</translation>
     </message>
@@ -586,6 +696,14 @@
     <message>
         <source>Put on clipboard</source>
         <translation>放入剪貼簿</translation>
+    </message>
+    <message>
+        <source>No video received. Check the camera and its permissions on the other computer.</source>
+        <translation>未收到畫面。請檢查另一部電腦的相機和使用權限。</translation>
+    </message>
+    <message>
+        <source>Option</source>
+        <translation>Option</translation>
     </message>
     <message>
         <source>A new version is available: Pontella %1</source>
@@ -780,6 +898,14 @@
         <translation>同時也包含對方的鍵盤和滑鼠（將用來控制這台電腦），以及對方的相機、音效與剪貼簿。</translation>
     </message>
     <message>
+        <source>The other computer will be able to control your Mac with its keyboard and mouse. Your display, audio and clipboard will be shared.</source>
+        <translation>另一部電腦可使用其鍵盤和滑鼠控制你的 Mac。你的螢幕畫面、音訊和剪貼簿會一併共享。</translation>
+    </message>
+    <message>
+        <source>You’ll share your displays, keyboard, mouse, audio and clipboard. The other computer can also request access to your camera and microphone.</source>
+        <translation>你將共享螢幕、鍵盤、滑鼠、音訊和剪貼簿。另一部電腦也可以要求使用你的相機和麥克風。</translation>
+    </message>
+    <message>
         <source>Accept</source>
         <translation>接受</translation>
     </message>
@@ -830,6 +956,14 @@
     <message>
         <source>Its main monitor shows your screen and the rest extend it. If it only has one, nothing is extended.</source>
         <translation>對方的主螢幕會顯示你的畫面，其餘螢幕用來延伸。如果對方只有一個螢幕，就不會延伸。</translation>
+    </message>
+    <message>
+        <source> You’ll also share your audio and clipboard. The other computer can request access to your camera and microphone.</source>
+        <translation>你也會共享音訊和剪貼簿。另一部電腦可以要求使用你的相機和麥克風。</translation>
+    </message>
+    <message>
+        <source> You also share your Mac’s audio and clipboard.</source>
+        <translation>你也會共享 Mac 的音訊和剪貼簿。</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1030,6 +1164,18 @@
     <message>
         <source>The other computer&apos;s microphone is open</source>
         <translation>另一台電腦的麥克風開啟中</translation>
+    </message>
+    <message>
+        <source>Close camera</source>
+        <translation>關閉相機</translation>
+    </message>
+    <message>
+        <source>View camera in a window</source>
+        <translation>在視窗中查看相機畫面</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc or both Ctrl keys to return to your Mac.</source>
+        <translation>按下 Control + Option + Esc 或同時按下兩個 Ctrl 鍵即可返回 Mac。</translation>
     </message>
     <message>
         <source>Press Left Ctrl and Right Ctrl together to switch computers.</source>

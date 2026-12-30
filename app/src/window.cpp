@@ -1,6 +1,12 @@
 #include "window.h"
 #include "desk.h"
 #include "language.h"
+#ifdef Q_OS_MACOS
+#include "macos/mac.h"
+#include <QCloseEvent>
+#include <QDialog>
+#include <QFontDatabase>
+#endif
 #include <QAction>
 #include <QActionGroup>
 #include <QCheckBox>
@@ -34,6 +40,7 @@ static QString stylesheet()
 {
     const auto &c = colors();
     QString s = QStringLiteral(R"(
+QDialog#macPermissions { background: @bg; }
 QLineEdit { background: @bg; color: @text; border: 2px solid @field; border-radius: 7px; padding: 5px 8px; selection-background-color: @fill; selection-color: @onFill; }
 QLineEdit:focus { border-color: @focus; }
 QLabel#code { color: @accentText; selection-background-color: @fill; selection-color: @onFill; }
@@ -220,17 +227,27 @@ static QRectF focusRing(QPainter &p, const QWidget *w)
 }
 static QColor blend(const QColor &a, const QColor &b, qreal t) { return QColor::fromRgbF(float(a.redF() * (1 - t) + b.redF() * t), float(a.greenF() * (1 - t) + b.greenF() * t), float(a.blueF() * (1 - t) + b.blueF() * t)); }
 
+static void initControl(QWidget *w)
+{
+    w->setCursor(Qt::PointingHandCursor);
+    w->setAttribute(Qt::WA_Hover);
+#ifdef Q_OS_MACOS
+    // These controls paint their own focus ring and fill the entire widget.
+    w->setAttribute(Qt::WA_MacShowFocusRect, false);
+    w->setAttribute(Qt::WA_LayoutUsesWidgetRect);
+#endif
+}
+
 class Button : public QPushButton
 {
 public:
     enum Kind { Normal, Primary, Flat, Danger };
     explicit Button(const QString &t, Kind k = Normal, bool wide = false) : QPushButton(t), m_kind(k)
     {
+        initControl(this);
         setFont(makeFont(font(), wide ? 14 : 13, true));
         setAutoDefault(true); // Enter activates the focused button
-        setCursor(Qt::PointingHandCursor);
         setSizePolicy(wide ? QSizePolicy::Expanding : QSizePolicy::Preferred, QSizePolicy::Fixed);
-        setAttribute(Qt::WA_Hover);
     }
     QSize sizeHint() const override { return {fontMetrics().size(Qt::TextShowMnemonic, text()).width() + (m_kind == Flat ? 20 : 30), fontMetrics().height() + 20}; }
     QSize minimumSizeHint() const override { return {qMin(200, sizeHint().width()), sizeHint().height()}; } // only elide if it contains a long name
@@ -260,9 +277,8 @@ template<class T> class Option : public T
 public:
     explicit Option(const QString &t, bool indicator = true) : T(t), m_indicator(indicator)
     {
+        initControl(this);
         this->setFont(makeFont(this->font(), 13, true));
-        this->setCursor(Qt::PointingHandCursor);
-        this->setAttribute(Qt::WA_Hover);
         this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     }
     QSize sizeHint() const override { return {LeftPad + 12 + this->fontMetrics().horizontalAdvance(this->text()), m_indicator ? 36 : 46}; }
@@ -311,12 +327,23 @@ class ComboBox : public QComboBox
 public:
     ComboBox()
     {
+#ifdef Q_OS_MACOS
+        initControl(this);
+#endif
         setFont(makeFont(font(), 13, true));
         setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         setMinimumContentsLength(6);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setFixedHeight(36);
     }
+#ifdef Q_OS_MACOS
+    std::function<void()> refresh;
+    void showPopup() override
+    {
+        if (refresh) refresh();
+        QComboBox::showPopup();
+    }
+#endif
 protected:
     void paintEvent(QPaintEvent *) override
     {
@@ -428,8 +455,16 @@ private:
     int m_narrow = -1;
 };
 
-static QString systemLabel(const QString &s) { return s.isEmpty() ? QString() : s == "windows" ? QStringLiteral("Windows") : QStringLiteral("Linux"); }
-static QString localSystem() { const auto s = QSysInfo::prettyProductName(); return s.left(s.indexOf(" Version ")); } // "Windows 11 Version 25H2"
+static QString systemLabel(const QString &s) { return s.isEmpty() ? QString() : s == "windows" ? QStringLiteral("Windows") : s == "macos" ? QStringLiteral("macOS") : QStringLiteral("Linux"); }
+static QString localSystem()
+{
+#ifdef Q_OS_MACOS
+    return QStringLiteral("macOS");
+#else
+    const auto s = QSysInfo::prettyProductName();
+    return s.left(s.indexOf(" Version ")); // "Windows 11 Version 25H2"
+#endif
+}
 static QString quote(const QString &n) { return Window::tr("“%1”").arg(n); }
 static QString monitorCountText(qsizetype n) { return n == 1 ? Window::tr("1 monitor") : Window::tr("%1 monitors").arg(n); }
 static QString modeName(Mode m) { return m == Mode::Extend ? Window::tr("Extend") : m == Mode::Mirror ? Window::tr("Mirror") : Window::tr("Mirror and extend"); }
@@ -543,6 +578,15 @@ void Window::buildMenu()
     connect(m_pages, &QStackedWidget::currentChanged, this, &Window::refreshMenu);
     auto *help = bar->addMenu(tr("&Help"));
     help->setFont(bar->font());
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden) {
+        auto *permissions = help->addAction(tr("Mac permissions"), this, &Window::showMacPermissions);
+        connect(m_pages, &QStackedWidget::currentChanged, permissions, [permissions](int page) {
+            permissions->setEnabled(page == Home || page == Setup);
+        });
+        help->addSeparator();
+    }
+#endif
     if (m_updater && m_updater->available()) {
         m_checkNow = help->addAction(tr("Check for &updates"), this, [this] {
             showHome(tr("Checking for updates…"));
@@ -565,7 +609,10 @@ void Window::buildMenu()
         connect(&m_bannerTimer, &QTimer::timeout, m_pages, [this] { m_banner->hide(); });
     }
     help->addAction(tr("&Report a problem"), this, [] { QDesktopServices::openUrl(QUrl("https://github.com/paell0/pontella/issues/new/choose")); });
-    help->addAction(tr("A&bout Pontella"), this, [this] {
+    auto *about = new QAction(tr("A&bout Pontella"), help);
+    about->setMenuRole(QAction::AboutRole);
+    help->addAction(about);
+    connect(about, &QAction::triggered, this, [this] {
         auto *b = new QMessageBox(QMessageBox::NoIcon, tr("About Pontella"), "Pontella " PONTELLA_VERSION, QMessageBox::Ok, this);
         b->setInformativeText(tr("Use the monitors, keyboard and mouse of another computer.") + "<br><br><a href=\"https://github.com/paell0/pontella\">github.com/paell0/pontella</a><br>GPL-3.0-or-later");
         QPixmap logo(":/icons/pontella-256.png");
@@ -583,6 +630,66 @@ void Window::refreshMenu()
     if (m_checkNow) m_checkNow->setEnabled(m_pages->currentIndex() == Home && m_updater->state() != Updater::State::Downloading && m_updater->state() != Updater::State::Installing);
 }
 
+#ifdef Q_OS_MACOS
+void Window::closeEvent(QCloseEvent *e)
+{
+    // Independent video windows must not keep an unattended session alive.
+    m_retryTimer.stop();
+    m_dropClock.invalidate();
+    if (m_net->link()) m_net->closeLink();
+    QWidget::closeEvent(e);
+}
+
+bool Window::checkMacPermissions(Role role)
+{
+    if (role != Role::Use || !m_queryPermissions) return true;
+    const auto [screen, control] = m_queryPermissions();
+    if (screen && control) return true;
+    showMacPermissions();
+    return false;
+}
+
+void Window::showMacPermissions()
+{
+    auto *d = new QDialog(this);
+    d->setAttribute(Qt::WA_DeleteOnClose);
+    d->setObjectName("macPermissions");
+    d->setWindowTitle(tr("Mac permissions"));
+    d->setFixedWidth(480);
+    auto *v = boxLayout(d, QBoxLayout::TopToBottom, 12, {20, 20, 20, 20});
+    v->addWidget(new Label(tr("Use another computer’s monitors"), 16, true));
+    v->addWidget(new Label(tr("Screen Recording shares your Mac’s screen and audio. Accessibility lets the other computer control your Mac during the session."), 14, false, &Colors::muted));
+    auto *screen = new Button({});
+    auto *control = new Button({});
+    v->addWidget(screen);
+    v->addWidget(control);
+    const auto refresh = [this, screen, control] {
+        const auto [recording, access] = m_queryPermissions();
+        screen->setEnabled(!recording);
+        control->setEnabled(!access);
+        screen->setText(recording ? tr("Screen recording allowed") : tr("Allow screen recording"));
+        control->setText(access ? tr("Accessibility allowed") : tr("Allow accessibility"));
+    };
+    connect(screen, &QPushButton::clicked, d, &Mac::requestRecording);
+    connect(control, &QPushButton::clicked, d, &Mac::requestControl);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, d, [refresh](Qt::ApplicationState s) {
+        if (s == Qt::ApplicationActive) refresh();
+    });
+    refresh();
+    v->addWidget(new Label(tr("Quit and reopen Pontella after changing permissions."), 13, false, &Colors::muted));
+    v->addWidget(new Label(tr("Lend your Mac’s monitors"), 16, true));
+    v->addWidget(new Label(tr("Press Control + Option + Esc to return to your Mac. Camera and microphone access will be requested when needed."), 14, false, &Colors::muted));
+    auto *done = new Button(tr("Close"), Button::Primary);
+    v->addWidget(done);
+    connect(done, &QPushButton::clicked, d, &QDialog::accept);
+    done->setDefault(true);
+    done->setFocus();
+    d->ensurePolished();
+    d->setFixedHeight(v->totalHeightForWidth(d->width()));
+    d->open();
+}
+#endif
+
 void Window::buildHome()
 {
     auto *h = new Sheet(226, false);
@@ -594,13 +701,40 @@ void Window::buildHome()
     auto *badge = new Badge(localSystem(), &Colors::accentText, &Colors::accentSoft, false, &Colors::accentBorder);
     vy->addWidget(badge);
     h->topLayout->addWidget(selfCard);
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden) {
+        m_queryPermissions = [] { return MacPermissions{Mac::canRecord(), Mac::canControl()}; };
+        h->topLayout->addWidget(m_permissionsBtn = new Button(tr("Mac permissions")));
+        connect(m_permissionsBtn, &QPushButton::clicked, this, &Window::showMacPermissions);
+    }
+#endif
     auto *vc = boxLayout(m_camBox = new QWidget, QBoxLayout::TopToBottom, 6);
     vc->addWidget(new Label(tr("Camera you lend"), 13, true, &Colors::muted));
-    vc->addWidget(m_camCombo = new ComboBox, 1);
+    auto *combo = new ComboBox;
+    m_camCombo = combo;
+    vc->addWidget(combo, 1);
     m_camCombo->setAccessibleName(tr("Camera you lend"));
+#ifdef Q_OS_MACOS
+    // Discover devices only when choosing one or restoring an explicit choice.
+    if (m_net->canDo(Role::Lend) && m_parts.camera) {
+        combo->refresh = [this, combo] {
+            combo->clear();
+            combo->addItem(tr("System default"), QString());
+            for (const auto &u : Camera::list()) combo->addItem(u.name, u.id);
+            const auto saved = m_self->camera();
+            if (!saved.isEmpty() && combo->findData(saved) < 0)
+                combo->addItem(tr("Selected camera unavailable"), saved);
+            combo->setCurrentIndex(saved.isEmpty() ? 0 : combo->findData(saved));
+        };
+        if (m_self->camera().isEmpty()) combo->addItem(tr("System default"), QString());
+        else combo->refresh();
+    }
+    m_camBox->setVisible(combo->count() > 0);
+#else
     if (m_net->canDo(Role::Lend) && m_parts.camera) for (const auto &u : Camera::list()) m_camCombo->addItem(u.name, u.id);
     m_camCombo->setCurrentIndex(m_camCombo->count() ? qMax(0, m_camCombo->findData(m_self->camera())) : -1);
     m_camBox->setVisible(m_camCombo->count() > 1);
+#endif
     connect(m_camCombo, &QComboBox::activated, this, [this] { m_self->selectCamera(m_camCombo->currentData().toString()); });
     h->topLayout->addWidget(m_camBox);
     auto *vb = boxLayout(m_banner = new CardBox, QBoxLayout::LeftToRight, 10, {12, 10, 12, 10});
@@ -642,8 +776,12 @@ void Window::buildHome()
     auto *vi = new QBoxLayout(QBoxLayout::TopToBottom);
     vi->setSpacing(7);
     vi->addWidget(m_addrEdit = new QLineEdit, 1);
+#ifdef Q_OS_MACOS
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+#else
     QFont mono(m_addrEdit->font());
     mono.setFamilies({"Cascadia Mono", "Consolas", "Ubuntu Mono", "Noto Sans Mono", "monospace"});
+#endif
     m_addrEdit->setFont(makeFont(mono, 13, false));
     m_addrEdit->setPlaceholderText("192.168.1.20");
     m_addrEdit->setAccessibleName(tr("IP address of the other computer"));
@@ -763,8 +901,12 @@ void Window::buildMessage()
     m_codeLabel->setObjectName("code");
     m_codeLabel->setTextFormat(Qt::PlainText);
     m_codeLabel->setAlignment(Qt::AlignCenter);
+#ifdef Q_OS_MACOS
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+#else
     QFont mono(m_codeLabel->font());
     mono.setFamilies({"Cascadia Mono", "Consolas", "Ubuntu Mono", "Noto Sans Mono", "monospace"});
+#endif
     mono.setLetterSpacing(QFont::AbsoluteSpacing, 6);
     m_codeLabel->setFont(makeFont(mono, 40, true));
     m_codeLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -860,12 +1002,29 @@ void Window::buildConnected()
     v->addWidget(m_activeDesk = new Desk);
     v->addWidget(m_summaryLabel = new Label({}, 13, false, &Colors::muted));
     h->bodyLayout->addWidget(m_layoutBox);
+#ifdef Q_OS_MACOS
+    v = boxLayout(m_remoteDevices = new CardBox, QBoxLayout::TopToBottom, 8, {12, 12, 12, 12});
+    v->addWidget(m_cameraBtn = new Button({}));
+    v->addWidget(m_cameraWarning = new Label(tr("No video received. Check the camera and its permissions on the other computer."), 13, false, &Colors::warnText));
+    h->bodyLayout->addWidget(m_remoteDevices);
+    connect(m_cameraBtn, &QPushButton::clicked, this, [this] {
+        if (m_session) m_session->showCamera(!m_session->cameraActive());
+    });
+#endif
     h->bodyLayout->addStretch();
     v = boxLayout(m_shortcutBox = new CardBox(&Colors::card, &Colors::borderStrong), QBoxLayout::TopToBottom, 8, {14, 12, 14, 12});
     auto *ft = boxLayout(m_keysBox = new QWidget, QBoxLayout::LeftToRight, 8);
+#ifdef Q_OS_MACOS
+    ft->addWidget(new Keycap("Control"));
+    ft->addWidget(new Label("+", 13, true, &Colors::accentText));
+    ft->addWidget(new Keycap(tr("Option")));
+    ft->addWidget(new Label("+", 13, true, &Colors::accentText));
+    ft->addWidget(new Keycap("Esc"));
+#else
     ft->addWidget(new Keycap(tr("Left Ctrl")));
     ft->addWidget(new Label("+", 13, true, &Colors::accentText));
     ft->addWidget(new Keycap(tr("Right Ctrl")));
+#endif
     ft->addStretch();
     v->addWidget(m_keysBox);
     v->addWidget(m_switchHint = new Label({}, 14, true));
@@ -880,6 +1039,9 @@ void Window::updateTabOrder()
 {
     // Visual order: in two-pane mode, left pane first; in one column, manual address goes last
     QList<QWidget *> l{m_camCombo}, b;
+#ifdef Q_OS_MACOS
+    if (m_permissionsBtn) l.prepend(m_permissionsBtn);
+#endif
     for (auto *v : {m_pairedList, m_nearbyList}) for (int i = 0; i < v->count(); ++i) if (auto *w = v->itemAt(i)->widget()) for (auto *q : w->findChildren<QPushButton *>()) b << q;
     if (m_checkNow) b.prepend(m_updateRow.button);
     QList<QWidget *> bottom{m_addrEdit, m_pairBtn};
@@ -1108,6 +1270,10 @@ void Window::promptRequest()
         title = lending ? tr("“%1” wants to use your monitors") : tr("“%1” wants to lend you its monitors");
         text = lending ? tr("Also this computer's keyboard, mouse, camera, sound and clipboard.") : tr("Also its keyboard and mouse, which will control this computer, and its camera, sound and clipboard.");
     }
+#ifdef Q_OS_MACOS
+    if (!lending) text = tr("The other computer will be able to control your Mac with its keyboard and mouse. Your display, audio and clipboard will be shared.");
+    else text = tr("You’ll share your displays, keyboard, mouse, audio and clipboard. The other computer can also request access to your camera and microphone.");
+#endif
     showMessage(Kind::Request, title.arg(m_dialingName), text, tr("Accept"), tr("Decline"), peerSystem());
     m_rememberCheck->setChecked(false);
     m_rememberCheck->setText(lending ? tr("Let it use my monitors without asking again") : tr("Let it control this computer without asking again"));
@@ -1115,6 +1281,10 @@ void Window::promptRequest()
     m_onYes = [this] {
         auto *e = m_net->link();
         if (!e) return;
+#ifdef Q_OS_MACOS
+        // Check before accepting or remembering the peer's request.
+        if (!checkMacPermissions(e->role())) { m_rememberCheck->setChecked(false); return; }
+#endif
         if (const auto *q = m_self->peer(e->peer().fingerprint); q && m_rememberCheck->isChecked()) { auto c = *q; c.autoAccept[int(e->role())] = true; m_self->save(c); }
         e->reply(true);
     };
@@ -1137,6 +1307,9 @@ void Window::openSetup(const QByteArray &fingerprint)
     m_dirRadio[1]->setVisible(m_net->canDo(Role::Lend));
     m_dirRadio[r == Role::Lend]->setChecked(true);
     m_modeRadio[int(q->mode)]->setChecked(true);
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden && q->role.isEmpty() && r == Role::Use) m_modeRadio[int(Mode::Mirror)]->setChecked(true);
+#endif
     m_setupPeer->setText(q->name);
     refreshDesk();
     m_pages->setCurrentIndex(Setup);
@@ -1149,6 +1322,14 @@ void Window::refreshDesk()
     const auto *q = m_self->peer(m_selected);
     if (!q) return;
     const Role role = chosenRole();
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden) {
+        const bool canExtend = role == Role::Lend || Mac::hasVirtualDisplays();
+        m_modeRadio[int(Mode::Extend)]->setEnabled(canExtend);
+        m_modeRadio[int(Mode::Mixed)]->setEnabled(canExtend);
+        if (!canExtend && chosenMode() != Mode::Mirror) { m_modeRadio[int(Mode::Mirror)]->setChecked(true); return; }
+    }
+#endif
     const Mode mode = chosenMode();
     const bool lending = role == Role::Lend;
     const auto local = m_parts.monitors().size();
@@ -1160,6 +1341,12 @@ void Window::refreshDesk()
     else if (mode == Mode::Mirror) t += lending ? tr("Here you see and control the same screen %1 already has.").arg(n) : tr("Its monitors show the same as this computer's screen.");
     else if (lending && local == 1) t += tr("You only have one monitor: it shows the screen of %1 and there is none left to extend it.").arg(n);
     else t += lending ? tr("Your main monitor shows the screen of %1 and the rest extend it.").arg(n) : tr("Its main monitor shows your screen and the rest extend it. If it only has one, nothing is extended.");
+#ifdef Q_OS_MACOS
+    if (!m_parts.hidden) {
+        t += lending ? tr(" You’ll also share your audio and clipboard. The other computer can request access to your camera and microphone.")
+                     : tr(" You also share your Mac’s audio and clipboard.");
+    }
+#endif
     m_explain->setText(t);
     m_desk->setAccessibleName(tr("Drawing of how the desk will look"));
     m_desk->setAccessibleDescription(t);
@@ -1169,6 +1356,9 @@ void Window::dialPeer(const QByteArray &fingerprint, Role role, Mode mode)
 {
     const auto *q = m_self->peer(fingerprint);
     if (!q || m_net->link()) return;
+#ifdef Q_OS_MACOS
+    if (!checkMacPermissions(role)) return;
+#endif
     m_lastPeer = fingerprint;
     m_lastRole = role;
     m_lastMode = mode;
@@ -1189,7 +1379,13 @@ void Window::onOpened()
     connect(m_session.get(), &Session::changed, this, [this] {
         refreshConnected();
         if (std::exchange(m_wasRemote, m_session->remoteControl()) == m_session->remoteControl()) return; // camera or microphone
-        if (m_session->role() == Role::Lend && !m_session->remoteControl() && !m_parts.hidden) { raise(); activateWindow(); }
+        if (m_session->role() == Role::Lend && !m_session->remoteControl() && !m_parts.hidden) {
+#ifdef Q_OS_MACOS
+            if (qGuiApp->applicationState() != Qt::ApplicationActive) return;
+#endif
+            raise();
+            activateWindow();
+        }
     });
     m_wasRemote = false;
     if (auto *a = m_session->fileTransfer()) {
@@ -1295,10 +1491,20 @@ void Window::refreshConnected()
     m_micText->setText(lending ? tr("Microphone open") : tr("The other computer's microphone is open"));
     m_camWhich->setText(m_camCombo->currentText());
     m_camWhich->setVisible(cam && lending && m_camCombo->count());
+#ifdef Q_OS_MACOS
+    m_remoteDevices->setVisible(n && !lending && !m_parts.hidden && m_session->hasViewer());
+    m_cameraBtn->setVisible(m_session->hasViewer());
+    m_cameraBtn->setText(cam ? tr("Close camera") : tr("View camera in a window"));
+    m_cameraWarning->setVisible(m_session->cameraFailed());
+#endif
     m_shortcutBox->setVisible(n);
     m_keysBox->setVisible(lending);
     m_switchHint->setVisible(lending);
+#ifdef Q_OS_MACOS
+    m_switchHint->setText(tr("Press Control + Option + Esc or both Ctrl keys to return to your Mac."));
+#else
     m_switchHint->setText(remote || Capture::supportsBothCtrl() ? tr("Press Left Ctrl and Right Ctrl together to switch computers.") : tr("To come back, press Left Ctrl and Right Ctrl together."));
+#endif
     m_controlLabel->setText(lending ? remote ? tr("Your keyboard and mouse are controlling %1.").arg(peer) : tr("Your keyboard and mouse are controlling this computer.")
         : remote ? tr("The keyboard and mouse of %1 are controlling this computer.").arg(peer) : tr("The keyboard and mouse of %1 are now on their own computer.").arg(peer));
     if (!lending && m_session->localInputActive()) m_controlLabel->setText(tr("You're in control: the other computer can't move anything."));

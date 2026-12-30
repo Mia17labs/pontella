@@ -7,7 +7,7 @@
 #include "local_input.h"
 #include "network.h"
 #include "target.h"
-#include <QSet>
+#include <QList>
 #include <QTimer>
 #include <functional>
 class DisplayWindow;
@@ -57,6 +57,11 @@ public:
     static constexpr int LocalGraceMs = 3000;                         // how long until control returns to the peer
     bool cameraActive() const { return m_camOn; }
     bool micActive() const { return m_micOn; }
+#ifdef Q_OS_MACOS
+    bool hasViewer() const { return bool(m_virtCam); }
+    void showCamera(bool on) { if (m_virtCam) m_virtCam->setViewerOpen(on); }
+    bool cameraFailed() const { return m_cameraFailed; }
+#endif
     QList<DisplayWindow *> displays() const { return m_displays; }
 Q_SIGNALS:
     void changed();
@@ -103,10 +108,13 @@ private:
     std::shared_ptr<void> m_awake; // on Linux, keeps the screen awake while alive
     std::unique_ptr<LocalInput> m_localInput;
     QTimer m_localTimer;
-    QSet<quint16> m_heldKeys, m_heldButtons;
+    QList<quint16> m_heldKeys, m_heldButtons; // in press order
     bool m_allowMouse = true, m_allowKeyboard = true, m_shareClip = true, m_peerShareClip = true;
     int m_peerAllows = 3;
     bool m_paused[Monitor::Max] = {};
     bool m_remote = false, m_closing = false, m_camOn = false, m_micOn = false, m_camDrop = false;
+#ifdef Q_OS_MACOS
+    bool m_cameraFailed = false;
+#endif
     friend class Tests;
 };

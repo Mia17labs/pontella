@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "O Pontella encontra e conecta seus computadores na rede local.";
+"NSScreenCaptureUsageDescription" = "Mostrar a tela do Mac nos monitores emprestados pelo outro computador.";
+"NSAudioCaptureUsageDescription" = "Reproduzir o áudio do Mac no outro computador durante a sessão.";
+"NSCameraUsageDescription" = "Compartilhar a câmera do Mac com um app no computador conectado.";
+"NSMicrophoneUsageDescription" = "Compartilhar o microfone do Mac com um app no computador conectado.";

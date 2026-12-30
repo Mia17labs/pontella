@@ -97,7 +97,7 @@ class PwSpeakers : public AudioOutput
 public:
     void play(const QByteArray &pcm) override { m_buf.push(pcm); }
 private:
-    AudioBuffer m_buf;
+    AudioJitterBuffer m_buf;
     AudioStream m_s{true, 2, SPA_AUDIO_FORMAT_F32_LE, "pontella-suena", false, [this](void *d, uint32_t n) { m_buf.pop(static_cast<float *>(d), int(n)); }};
 };
 

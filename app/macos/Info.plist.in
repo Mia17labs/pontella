@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleExecutable</key><string>Pontella</string>
+  <key>CFBundleName</key><string>Pontella</string>
+  <key>CFBundleIdentifier</key><string>io.github.paell0.Pontella</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>${PROJECT_VERSION}</string>
+  <key>CFBundleVersion</key><string>${PROJECT_VERSION}</string>
+  <key>CFBundleIconFile</key><string>Pontella.icns</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>LSMinimumSystemVersion</key><string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Pontella finds and connects your computers on the local network.</string>
+  <key>NSScreenCaptureUsageDescription</key><string>Show your Mac screen on the monitors lent by the other computer.</string>
+  <key>NSAudioCaptureUsageDescription</key><string>Play your Mac audio on the other computer during the session.</string>
+  <key>NSCameraUsageDescription</key><string>Share your Mac camera with an app on the connected computer.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Share your Mac microphone with an app on the connected computer.</string>
+  <key>NSCameraUseContinuityCameraDeviceType</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© 2026 paell0 · GPL-3.0-or-later</string>
+</dict></plist>

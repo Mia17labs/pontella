@@ -2,6 +2,7 @@
 #include <QCursor>
 #include <QElapsedTimer>
 #include <QGuiApplication>
+#ifndef Q_OS_MACOS
 #include <QMatrix3x3>
 #include <QOpenGLContext>
 #include <QOpenGLExtraFunctions>
@@ -11,6 +12,7 @@
 #include <QThread>
 #include <QVector2D>
 #include <QVector3D>
+#endif
 #include <cmath>
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -44,6 +46,8 @@ Decoder::Decoder(bool tryHardware) : d(new Impl)
     if (!k) return;
 #ifdef Q_OS_WIN
     constexpr auto hwType = AV_HWDEVICE_TYPE_D3D11VA;
+#elif defined(Q_OS_MACOS)
+    constexpr auto hwType = AV_HWDEVICE_TYPE_VIDEOTOOLBOX;
 #else
     constexpr auto hwType = AV_HWDEVICE_TYPE_VAAPI;
 #endif
@@ -51,6 +55,9 @@ Decoder::Decoder(bool tryHardware) : d(new Impl)
         for (int i = 0; const AVCodecHWConfig *q = avcodec_get_hw_config(k, i); ++i)
             if (q->device_type == hwType && (q->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX)) d->wanted = q->pix_fmt;
     d->c = avcodec_alloc_context3(k);
+#ifdef Q_OS_MACOS
+    d->c->max_pixels = 8192LL * 4320; // Bound allocations before decoding the first picture.
+#endif
     d->c->flags |= AV_CODEC_FLAG_LOW_DELAY;
     d->c->thread_count = 1; // with more, each thread buffers a frame
     d->c->opaque = d.get();
@@ -78,6 +85,14 @@ const AVFrame *Decoder::decode(const QByteArray &h264, bool *error)
         if (q == AVERROR(EAGAIN)) break;
         if (q < 0) return nullptr;
         m_hw = d->f->hw_frames_ctx;
+#ifdef Q_OS_MACOS
+        if (m_native && d->f->format == AV_PIX_FMT_VIDEOTOOLBOX && d->f->data[3]) {
+            av_frame_unref(d->sw);
+            av_frame_move_ref(d->sw, d->f);
+            out = d->sw;
+            continue;
+        }
+#endif
         if (!m_hw) { av_frame_unref(d->sw); av_frame_move_ref(d->sw, d->f); }
         else {
             av_frame_unref(d->sw);
@@ -93,6 +108,7 @@ const AVFrame *Decoder::decode(const QByteArray &h264, bool *error)
     return out;
 }
 
+#ifndef Q_OS_MACOS // macos/display.mm paints on the AppKit thread.
 DisplayWindow::DisplayWindow(int n, const Monitor &m, bool hidden) : m_n(n), m_mon(m), m_hidden(hidden)
 {
     setSurfaceType(QSurface::OpenGLSurface);
@@ -164,17 +180,28 @@ void DisplayWindow::requestFrame()
 #endif
 }
 
+#endif
+
 void DisplayWindow::pushFrame(bool keyframe, const QByteArray &h264)
 {
     const QMutexLocker lock(&m_mu);
     if (m_waiting && !keyframe) return;
-    m_waiting = false;
     if (keyframe) m_queue.clear();
+    if (m_queue.empty()) m_queuedBytes = 0;
+    // A packet can be almost 8 MiB. Bound memory as well as latency when the decoder falls behind.
+    if (m_queue.size() >= 240 || m_queuedBytes + h264.size() > (16 << 20)) {
+        m_queue.clear();
+        m_waiting = true;
+        QMetaObject::invokeMethod(this, [this] { Q_EMIT keyframeNeeded(); }, Qt::QueuedConnection);
+        return;
+    }
+    m_waiting = false;
+    m_queuedBytes += h264.size();
     m_queue.push_back({keyframe, h264});
-    if (m_queue.size() > 240) { m_queue.clear(); m_waiting = true; QMetaObject::invokeMethod(this, [this] { Q_EMIT keyframeNeeded(); }, Qt::QueuedConnection); }
     m_cond.wakeAll();
 }
 
+#ifndef Q_OS_MACOS
 void DisplayWindow::setShown(bool on)
 {
     if (on) {
@@ -203,6 +230,8 @@ void DisplayWindow::setShown(bool on)
     m_cond.wakeAll();
 }
 
+#endif
+
 DisplayWindow::Stats DisplayWindow::stats()
 {
     const QMutexLocker lock(&m_mu);
@@ -213,6 +242,7 @@ DisplayWindow::Stats DisplayWindow::stats()
     return m;
 }
 
+#ifndef Q_OS_MACOS
 static const char *const VertexShader = "attribute vec2 p; varying vec2 t; uniform vec2 k; void main() { t = vec2(p.x, 1.0 - p.y) * k; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }";
 static const char *const FragmentShader = "varying vec2 t; uniform sampler2D ty, tu, tv; uniform bool nv12; uniform mat3 m; uniform vec3 o;"
                                           "void main() { vec3 c = vec3(texture2D(ty, t).r, nv12 ? texture2D(tu, t).rg : vec2(texture2D(tu, t).r, texture2D(tv, t).r)); gl_FragColor = vec4(m * (c - o), 1.0); }";
@@ -379,3 +409,4 @@ void DisplayWindow::run()
 #endif
     m_gl.reset(); // on the same thread that used it
 }
+#endif

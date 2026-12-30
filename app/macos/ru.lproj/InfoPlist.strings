@@ -1,0 +1,5 @@
+"NSLocalNetworkUsageDescription" = "Pontella находит ваши компьютеры в локальной сети и соединяет их.";
+"NSScreenCaptureUsageDescription" = "Показывать экран Mac на мониторах, предоставленных другим компьютером.";
+"NSAudioCaptureUsageDescription" = "Во время сеанса воспроизводить звук с Mac на другом компьютере.";
+"NSCameraUsageDescription" = "Предоставить приложению на подключённом компьютере доступ к камере Mac.";
+"NSMicrophoneUsageDescription" = "Предоставить приложению на подключённом компьютере доступ к микрофону Mac.";

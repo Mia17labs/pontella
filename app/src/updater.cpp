@@ -31,6 +31,10 @@ QString Updater::cacheDir() { return QStandardPaths::writableLocation(QStandardP
 
 QString Updater::installedPackage()
 {
+#ifdef Q_OS_MACOS
+    // This local DMG has no signed release channel. Users replace the app manually.
+    return {};
+#else
     const QString exe = QCoreApplication::applicationFilePath();
 #ifdef Q_OS_WIN
     return QFileInfo::exists(QFileInfo(exe).path() + "/unins000.exe") ? QStringLiteral("windows") : QString();
@@ -42,6 +46,7 @@ QString Updater::installedPackage()
     if (d["ID"] == "arch" || d["ID_LIKE"].split(' ').contains("arch")) return QStringLiteral("arch");
     const QString u = "ubuntu" + d["VERSION_ID"];
     return d["ID"] == "ubuntu" && (u == "ubuntu24.04" || u == "ubuntu26.04") ? u : QString();
+#endif
 #endif
 }
 
@@ -201,6 +206,8 @@ void Updater::runInstaller()
         fail(Error::Install);
     });
 }
+#elif defined(Q_OS_MACOS)
+void Updater::runInstaller() { fail(Error::Install); }
 #else
 void Updater::runInstaller()
 {

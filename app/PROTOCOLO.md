@@ -2,9 +2,11 @@
 
 Es independiente del Pontella actual (puerto 47800): esta usa el **47810**, TCP para las conexiones y UDP para los anuncios.
 
-**Identidad.** Cada equipo crea la primera vez una clave P-256 y un certificado firmado por él mismo. Lo identifica la huella SHA-256 del certificado, no el nombre ni la dirección. Se guarda en `pontella` (`~/.config` o `%LOCALAPPDATA%`).
+**Identidad.** Cada equipo crea la primera vez una clave P-256 y un certificado firmado por él mismo. Lo identifica la huella SHA-256 del certificado, no el nombre ni la dirección. Se guarda en `pontella` (`~/.config`, `%LOCALAPPDATA%` o `~/Library/Preferences` en macOS).
 
 **Anuncios.** Cada 2 s, un JSON a la red local: `pontella` (versión), `id` (8 bytes de la huella), `nombre`, `sistema` y `puerto`. Quien oye uno contesta con el suyo directamente a quien lo mandó, con `respuesta: true`: así basta con que el cortafuegos deje entrar en uno de los dos. No se comprueban: solo dicen a dónde llamar.
+
+En anuncios y saludos, `sistema` admite `windows`, `linux` y `macos`. Solo sirve para mostrar el sistema. Las versiones que solo conocen Windows y Linux pueden mostrar un Mac como Linux. Se mantienen la versión del protocolo y el formato de los canales.
 
 **Conexión.** TLS 1.3 con certificado en los dos lados. Mensajes: 1 byte de tipo, 4 de longitud (little endian) y los datos, 16 KB como mucho.
 
@@ -32,6 +34,8 @@ Es independiente del Pontella actual (puerto 47800): esta usa el **47810**, TCP 
 Si se corta sin querer, quien llamó lo intenta durante 30 s y el llamado no vuelve a preguntar durante un minuto.
 
 **Modos.** En `extender`, quien usa crea una pantalla por cada monitor de `d`. En `replicar` enseña las que ya tiene, la principal primero, sin pasar de los monitores que hay en `d`. En `mixto` enseña su principal en el primero y crea pantallas para los demás. Salvo en `extender`, quien presta espera a `e` para saber cuántos monitores ocupar; los que sobren no los toca. El tamaño de la imagen puede cambiar a mitad (manda el H.264) y se encaja sin deformarla. Los movimientos del ratón van en píxeles de la imagen.
+
+El Mac convierte localmente entre píxeles Retina y puntos de Quartz. Cuando elige replicar, envía `replicar` de forma explícita. Si falta `modo`, se sigue interpretando `extender`.
 
 **Canales.** Lo que pesa va por conexiones aparte, para que nada frene a lo demás. Las abre quien llamó, con `H {version, quiere: "canal", tipo, n}`; solo se aceptan del equipo con el que hay sesión, y se contesta `R`. Si una se corta, la reabre quien la abrió; si el otro no comparte eso, la cierra. Mensajes de hasta 8 MB (110 en `portapapeles`).
 

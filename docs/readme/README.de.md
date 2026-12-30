@@ -8,13 +8,14 @@
 </h1>
 
 <b>Nutze Monitore, Tastatur, Maus, Kamera und Ton eines anderen Computers über dein eigenes Netzwerk.</b><br>
-Windows und Linux, beliebig kombiniert. Kein Konto, keine Cloud, keine Kabel.
+Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine Kabel.
 
 <br>
 
 [English](../../README.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square)
+![macOS](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-333333?style=flat-square&logo=apple)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20%7C%2026.04-E95420?style=flat-square&logo=ubuntu&logoColor=white)
 ![Arch Linux](https://img.shields.io/badge/Arch%20Linux-Plasma%206-1793D1?style=flat-square&logo=archlinux&logoColor=white)
 ![Wayland](https://img.shields.io/badge/Wayland-nativ-FFBC00?style=flat-square&logo=wayland&logoColor=black)<br>
@@ -25,6 +26,8 @@ Windows und Linux, beliebig kombiniert. Kein Konto, keine Cloud, keine Kabel.
 ![Status](https://img.shields.io/badge/Status-in%20Entwicklung-F59E0B?style=flat-square)
 
 **[Herunterladen](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
+
+**Pontella für den Mac:** [App und DMG bauen](../building.md#macos) · [Anleitung auf Spanisch](../macos.md)
 
 [Funktionen](#funktionen) · [Anzeigemodi](#anzeigemodi) · [Oder ein KVM-Switch?](#pontella-oder-ein-kvm-switch) · [Installation](#installation) · [Erste Schritte](#erste-schritte) · [Sicherheit](#sicherheit-und-datenschutz) · [FAQ](#häufige-fragen) · [Selbst bauen](../building.md)
 
@@ -41,13 +44,13 @@ Windows und Linux, beliebig kombiniert. Kein Konto, keine Cloud, keine Kabel.
 Das klappt in beide Richtungen, und jedes unterstützte System kann beide Rollen übernehmen.
 
 > [!NOTE]
-> Pontella wird aktiv weiterentwickelt. Auf echter Hardware getestet: Windows ↔ Windows und Windows ↔ Arch Linux. Ubuntu wurde bisher hauptsächlich in virtuellen Maschinen getestet.
+> Pontella wird aktiv weiterentwickelt. Auf echter Hardware getestet: Windows ↔ Windows, Windows ↔ Arch Linux und macOS. Ubuntu wurde bisher hauptsächlich in virtuellen Maschinen getestet.
 
 ## Funktionen
 
 - 🖥️ **Echte zusätzliche Bildschirme.** Die Monitore des anderen Computers werden zu deinen eigenen, jeder mit eigenem Videostream. Oder [spiegle die, die du schon hast](#anzeigemodi).
 - ⌨️ **Tastatur und Maus.** Sie wechseln mit dem Bild. Tasten werden nach ihrer physischen Position übertragen, sodass dein eigenes Tastaturlayout gilt.
-- 🎙️ **Kamera, Mikrofon und Lautsprecher.** Sie erscheinen als normale Geräte für jede App, und Kamera und Mikrofon schalten sich nur ein, solange eine App sie nutzt.
+- 🎙️ **Kamera, Mikrofon und Lautsprecher.** Kamera- und Mikrofon-Streams starten bei Bedarf. Welche Funktionen jedes System bietet, steht in der Tabelle unten.
 - 📋 **Eine Zwischenablage.** Text, Bilder, Dateien und ganze Ordner beliebiger Größe. Auf einer Seite kopieren, auf der anderen einfügen. Alles über 100 MB wartet auf deine Bestätigung, und du kannst die Zwischenablage jederzeit abschalten.
 - 🔒 **Von Grund auf privat.** Alles geht verschlüsselt direkt von einem Computer zum anderen. Nichts verlässt dein Netzwerk.
 - 🤝 **Einmal koppeln.** Vergleiche einen sechsstelligen Code auf beiden Bildschirmen, das war’s.
@@ -94,15 +97,15 @@ Die App folgt dem hellen oder dunklen Design deines Systems und ist auf Englisch
 
 ## Was wo funktioniert
 
-| | Windows 11 | KDE Plasma 6 | GNOME |
-|---|:---:|:---:|:---:|
-| Monitore, Tastatur und Maus verleihen | ✅ | ✅ | ✅ |
-| Die eines anderen Computers als neue Bildschirme nutzen | ✅ | ✅ | ✅ |
-| Spiegeln | ✅ | ✅ | ✅ |
-| Lautsprecher | ✅ | ✅ | ✅ |
-| Virtuelles Mikrofon | ✅ ¹ | ✅ | ✅ |
-| Virtuelle Kamera | ✅ | ✅ ² | ✅ ² |
-| Zwischenablage | ✅ | ✅ | ✅ |
+| | Windows 11 | KDE Plasma 6 | GNOME | macOS |
+|---|:---:|:---:|:---:|:---:|
+| Monitore, Tastatur und Maus verleihen | ✅ | ✅ | ✅ | ✅ |
+| Die eines anderen Computers als neue Bildschirme nutzen | ✅ | ✅ | ✅ | ✅ |
+| Spiegeln | ✅ | ✅ | ✅ | ✅ |
+| Lautsprecher | ✅ | ✅ | ✅ | ✅ |
+| Virtuelles Mikrofon | ✅ ¹ | ✅ | ✅ | — |
+| Virtuelle Kamera | ✅ | ✅ ² | ✅ ² | Nur Vorschau |
+| Zwischenablage | ✅ | ✅ | ✅ | ✅ |
 
 <sub>¹ **Mikrofon unter Windows:** benötigt [VB-CABLE](https://vb-audio.com/Cable/), einen kostenlosen Treiber, den du separat installierst.</sub><br>
 <sub>² **Kamera unter Linux:** benötigt das Modul `v4l2loopback`. Unter Ubuntu empfiehlt das `.deb`-Paket es, sodass `apt` es normalerweise mitinstalliert. Unter Arch ist es optional: installiere `v4l2loopback-dkms`.</sub>
@@ -117,7 +120,7 @@ Entwickelt auf Arch Linux mit Plasma 6, Ubuntu 24.04 und 26.04 mit GNOME sowie W
 | Keine zusätzliche Hardware oder Kabel | ❌ | ✅ |
 | Zwischen den Computern kopieren und einfügen | ❌ | ✅ |
 | Kostenlos und Open Source | ❌ | ✅ |
-| macOS | ✅ | ❌ |
+| macOS | ✅ | Apple Silicon, macOS 14+ |
 | Unkomprimiertes Bild ohne zusätzliche Verzögerung | ✅ | ❌ |
 
 Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die bessere Wahl. Pontella ist dafür gedacht, an einem guten Arbeitsplatz zu arbeiten, ohne einen KVM-Switch zu kaufen oder Kabel umzustecken.
@@ -127,6 +130,12 @@ Für schnelle Spiele oder um das BIOS zu sehen, ist ein KVM-Switch weiterhin die
 Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 24.04 / 26.04 und Arch Linux findest du im [aktuellen Release](https://github.com/paell0/pontella/releases/latest); außerdem kannst du [alle Releases](https://github.com/paell0/pontella/releases) ansehen oder es [selbst bauen](../building.md#packages). Nutze auf beiden Computern dieselbe Version.
 
 **Windows**: Starte `Pontella-<version>-instalador.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
+
+**macOS 14 oder neuer, Apple Silicon:** Öffne die [App und das DMG für Mac](../macos.md), ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Wenn macOS den ersten Start einer heruntergeladenen Kopie blockiert, gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
+
+- Um einen anderen Computer vom Mac aus zu bedienen, wähle **Meine verleihen**. Mit **Control + Option + Esc** kehrst du zum Mac zurück.
+- Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, erlaube Bildschirmaufnahme und Bedienungshilfen, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.
+- Der Mac gibt Systemton weiter lokal wieder und sendet ihn an den anderen Computer. Die Kamera des anderen Computers öffnet sich in einem Fenster, das du in OBS aufnehmen kannst.
 
 **Ubuntu**
 ```bash
@@ -149,7 +158,7 @@ pontella --check
 1. **Öffne Pontella auf beiden Computern** im selben Netzwerk. Beide tauchen in der Liste des jeweils anderen auf. Wenn nicht, gib die IP-Adresse ein.
 2. **Kopple sie.** Prüfe, ob beide Bildschirme dieselben sechs Ziffern zeigen, und nimm auf beiden an.
 3. **Verbinde dich.** Wähle zwischen *Seine Monitore nutzen* und *Meine verleihen*, suche einen Anzeigemodus aus und nimm auf dem anderen Computer an.
-4. **Wechsle mit beiden <kbd>Strg</kbd>-Tasten.** Drücke linke und rechte <kbd>Strg</kbd>-Taste zusammen, um Tastatur und Maus zwischen den Computern umzuschalten.
+4. **So kehrst du zurück.** Drücke beide <kbd>Strg</kbd>-Tasten zusammen oder auf einem Mac <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Esc</kbd>.
 
 ## So funktioniert es
 
@@ -172,7 +181,7 @@ flowchart LR
     L <-- "Zwischenablage" --> U
 ```
 
-Jeder größere Datenstrom hat seine eigene TLS-Verbindung, sodass eine große Datei die Maus nicht ausbremst. Bildschirme werden unter Linux über KWin und Mutter erstellt und unter Windows mit dem [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver). Die Details stehen im [Protokoll](../protocol.md).
+Jeder größere Datenstrom hat seine eigene TLS-Verbindung, sodass eine große Datei die Maus nicht ausbremst. Bildschirme werden unter Linux über KWin und Mutter erstellt und unter Windows mit dem [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver). Der Mac nutzt ScreenCaptureKit zur Bildschirmaufnahme und VideoToolbox für H.264. Die Details stehen im [Protokoll](../protocol.md).
 
 ## Sicherheit und Datenschutz
 
@@ -183,8 +192,8 @@ Jeder größere Datenstrom hat seine eigene TLS-Verbindung, sodass eine große D
 - **Kamera und Mikrofon bleiben aus**, bis eine App sie nutzt, und das Fenster zeigt das in Rot an.
 - **Nichts Riesiges geht versehentlich raus.** Alles über 100 MB oder 1000 Dateien wird erst gesendet, wenn du auf „Senden“ drückst, und mit einem Klick schaltest du die Zwischenablage in beide Richtungen ab.
 - **Passwörter landen nicht im Verlauf der Zwischenablage**, wenn dein Passwortmanager sie als geheim markiert.
-- **Updates sind signiert.** Pontella installiert eine neue Version nur, wenn du auf „Aktualisieren“ drückst und die Signatur gültig ist – ganz gleich, woher sie geladen wurde.
-- **Keine Server, keine Konten, keine Telemetrie.** Das Einzige, was Pontella im Internet abfragt, ist, ob es auf GitHub eine neue Version gibt – beim Start, einmal am Tag, nach einer Sitzung und auf deinen Wunsch. Es sendet nichts über dich, und die automatische Suche lässt sich im Menü „Einstellungen“ abschalten.
+- **Updates.** Unter Windows und Linux prüft Pontella die Updatesignatur vor der Installation. Auf dem Mac schließt du Pontella und ersetzt die App manuell. Möglicherweise musst du sie erneut autorisieren.
+- **Keine Konten und keine Telemetrie.** Die Pakete für Windows und Linux fragen beim Start, einmal am Tag, am Sitzungsende und auf Wunsch auf GitHub nach einer neuen Version. Automatische Abfragen lassen sich in den Einstellungen abschalten. Die Mac-Version verzichtet darauf.
 
 Computer geben ihren Namen und ihr System im lokalen Netzwerk bekannt, damit sie einander finden. Pontella verwendet Port **47810**, TCP und UDP.
 
@@ -217,7 +226,7 @@ Wenn Windows der gesteuerte Computer ist, erreichen Eingaben keine Fenster mit A
 <details>
 <summary><b>Funktioniert es unter X11 oder macOS?</b></summary>
 
-Nein. Unter Linux setzt es Wayland voraus, und eine macOS-Version gibt es nicht.
+Unter Linux wird Wayland benötigt. Die [macOS-Version](../macos.md) läuft auf Apple Silicon. Hinweise zu Berechtigungen und Einrichtung stehen in der Anleitung.
 </details>
 
 ## Dokumentation
@@ -225,6 +234,7 @@ Nein. Unter Linux setzt es Wayland voraus, und eine macOS-Version gibt es nicht.
 | | |
 |---|---|
 | [Selbst bauen](../building.md) | Kompilieren, paketieren, testen und sich im Code zurechtfinden |
+| [Mac-Anleitung](../macos.md) | Installation, Berechtigungen, Geräte und Diagnose |
 | [Protokoll](../protocol.md) | Koppeln, Sitzungen, Modi und Kanäle |
 | [Mitwirken](../../CONTRIBUTING.md) | Ein Problem melden oder eine Änderung vorschlagen |
 | [Sicherheit](../../SECURITY.md) | Eine Sicherheitslücke vertraulich melden |
@@ -239,6 +249,8 @@ Copyright © 2026 [paell0](https://github.com/paell0)
 Pontella ist freie Software unter der [GNU General Public License](../../LICENSE), Version 3 oder nach deiner Wahl jeder neueren Version (`GPL-3.0-or-later`). Du kannst sie nutzen, verändern und weitergeben; wenn du sie verbreitest, verändert oder unverändert, musst du den Quellcode unter derselben Lizenz bereitstellen. Es gibt keinerlei Gewährleistung. Die Drittanbieter-Komponenten im Windows-Installationsprogramm behalten [ihre eigenen Lizenzen](../../app/installers/licenses/TERCEROS.txt).
 
 ## Danksagung
+
+Das Mac-Paket enthält [diese Komponenten von Drittanbietern und ihre Lizenzen](../../app/macos/TERCEROS.txt).
 
 Pontella baut auf [Qt](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/), [OpenSSL](https://www.openssl.org/), [PipeWire](https://pipewire.org/), [KPipeWire](https://invent.kde.org/plasma/kpipewire), [v4l2loopback](https://github.com/v4l2loopback/v4l2loopback) und [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) auf.
 

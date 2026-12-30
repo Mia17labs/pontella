@@ -6,7 +6,7 @@ Q=${QT_TOOLS:-$(command -v qtpaths6 >/dev/null && qtpaths6 --query QT_INSTALL_BI
 LANGUAGES=(es pt_BR zh_CN zh_TW ja de fr ru)
 unfinished=0
 for lang in "${LANGUAGES[@]}"; do
-  "$Q/lupdate" ../src -no-obsolete -locations none -source-language en_US -target-language "$lang" -ts "pontella_${lang}.ts"
+  "$Q/lupdate" ../src ../src/macos/*.mm -no-obsolete -locations none -source-language en_US -target-language "$lang" -ts "pontella_${lang}.ts"
   "$Q/lrelease" "pontella_${lang}.ts" -qm "pontella_${lang}.qm"
   if grep -q 'type="unfinished"' "pontella_${lang}.ts"; then
     echo "Untranslated strings remain in pontella_${lang}.ts."

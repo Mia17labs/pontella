@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja" sourcelanguage="en_US">
 <context>
+    <name>Camera</name>
+    <message>
+        <source>Could not open the camera. Check Camera access for Pontella.</source>
+        <translation>カメラを開けませんでした。Pontella にカメラへのアクセスが許可されているか確認してください。</translation>
+    </message>
+</context>
+<context>
     <name>Desk</name>
     <message>
         <source>Monitor %1</source>
@@ -201,6 +208,10 @@
         <translation>このコンピューターはまだモニターを貸し出せません。</translation>
     </message>
     <message>
+        <source>Could not open the microphone. Check Microphone access for Pontella.</source>
+        <translation>マイクを開けませんでした。Pontella にマイクへのアクセスが許可されているか確認してください。</translation>
+    </message>
+    <message>
         <source>The system won&apos;t allow the keyboard and mouse to be used.</source>
         <translation>システムがキーボードとマウスの使用を許可していません。</translation>
     </message>
@@ -264,6 +275,14 @@
         <translation>他のモニターを使う：</translation>
     </message>
     <message>
+        <source>screen recording: </source>
+        <translation>画面収録：</translation>
+    </message>
+    <message>
+        <source>accessibility: </source>
+        <translation>アクセシビリティ：</translation>
+    </message>
+    <message>
         <source>system permission missing: it has to be installed, not just opened</source>
         <translation>システム権限がありません：直接開くのではなくインストールが必要です</translation>
     </message>
@@ -290,6 +309,34 @@
         <source>The monitors are on loan</source>
         <translation>モニターを貸し出し中</translation>
     </message>
+    <message>
+        <source>Could not encode the display. Try a lower resolution.</source>
+        <translation>画面をエンコードできませんでした。解像度を下げてみてください。</translation>
+    </message>
+    <message>
+        <source>A display was disconnected. Please reconnect.</source>
+        <translation>ディスプレイが取り外されました。もう一度接続してください。</translation>
+    </message>
+    <message>
+        <source>Displays are missing.</source>
+        <translation>モニターが見つかりません。</translation>
+    </message>
+    <message>
+        <source>In Mac permissions, allow Screen Recording and Accessibility for Pontella. Quit and reopen the app.</source>
+        <translation>「Mac のアクセス権」で Pontella に画面収録とアクセシビリティを許可し、アプリを終了して開き直してください。</translation>
+    </message>
+    <message>
+        <source>macOS could not create that display. Choose Mirror or lower the resolution.</source>
+        <translation>macOS でディスプレイを作成できませんでした。「複製」を選ぶか、解像度を下げてください。</translation>
+    </message>
+    <message>
+        <source>No video received from macOS. Check Screen Recording access.</source>
+        <translation>macOS から映像を受信できません。画面収録のアクセス権を確認してください。</translation>
+    </message>
+    <message>
+        <source>The requested display is unavailable. Try mirroring.</source>
+        <translation>指定されたディスプレイは使用できません。「複製」を試してください。</translation>
+    </message>
 </context>
 <context>
     <name>V4lCamera</name>
@@ -308,6 +355,17 @@
     <message>
         <source>Camera error: %1</source>
         <translation>カメラエラー：%1</translation>
+    </message>
+</context>
+<context>
+    <name>VirtualCamera</name>
+    <message>
+        <source>Pontella · Waiting for the camera…</source>
+        <translation>Pontella · カメラを待機中…</translation>
+    </message>
+    <message>
+        <source>Pontella · Remote camera</source>
+        <translation>Pontella · リモートカメラ</translation>
     </message>
 </context>
 <context>
@@ -576,6 +634,58 @@
         <translation>更新を自動的に確認(&amp;U)</translation>
     </message>
     <message>
+        <source>Mac permissions</source>
+        <translation>Mac のアクセス権</translation>
+    </message>
+    <message>
+        <source>Use another computer’s monitors</source>
+        <translation>相手のモニターを使う</translation>
+    </message>
+    <message>
+        <source>Screen Recording shares your Mac’s screen and audio. Accessibility lets the other computer control your Mac during the session.</source>
+        <translation>画面収録を許可すると、Mac の画面と音声が共有されます。アクセシビリティを許可すると、接続中に相手のコンピュータから Mac を操作できます。</translation>
+    </message>
+    <message>
+        <source>Screen recording allowed</source>
+        <translation>画面収録は許可済みです</translation>
+    </message>
+    <message>
+        <source>Allow screen recording</source>
+        <translation>画面収録を許可</translation>
+    </message>
+    <message>
+        <source>Accessibility allowed</source>
+        <translation>アクセシビリティは許可済みです</translation>
+    </message>
+    <message>
+        <source>Allow accessibility</source>
+        <translation>アクセシビリティを許可</translation>
+    </message>
+    <message>
+        <source>Quit and reopen Pontella after changing permissions.</source>
+        <translation>アクセス権の変更後、Pontella を終了して開き直してください。</translation>
+    </message>
+    <message>
+        <source>Lend your Mac’s monitors</source>
+        <translation>Mac のモニターを貸し出す</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc to return to your Mac. Camera and microphone access will be requested when needed.</source>
+        <translation>Control + Option + Esc で Mac に戻ります。カメラとマイクへのアクセス許可は、必要なときに求められます。</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>システムのデフォルト</translation>
+    </message>
+    <message>
+        <source>Selected camera unavailable</source>
+        <translation>選択したカメラは使用できません</translation>
+    </message>
+    <message>
         <source>Clipboard</source>
         <translation>クリップボード</translation>
     </message>
@@ -586,6 +696,14 @@
     <message>
         <source>Put on clipboard</source>
         <translation>クリップボードに入れる</translation>
+    </message>
+    <message>
+        <source>No video received. Check the camera and its permissions on the other computer.</source>
+        <translation>映像を受信できません。相手のコンピュータでカメラとアクセス権を確認してください。</translation>
+    </message>
+    <message>
+        <source>Option</source>
+        <translation>Option</translation>
     </message>
     <message>
         <source>A new version is available: Pontella %1</source>
@@ -780,6 +898,14 @@
         <translation>このコンピューターを操作する相手のキーボードとマウス、および相手のカメラ、音声、クリップボードも含まれます。</translation>
     </message>
     <message>
+        <source>The other computer will be able to control your Mac with its keyboard and mouse. Your display, audio and clipboard will be shared.</source>
+        <translation>相手のコンピュータのキーボードとマウスで、この Mac を操作できるようになります。画面、音声、クリップボードも共有されます。</translation>
+    </message>
+    <message>
+        <source>You’ll share your displays, keyboard, mouse, audio and clipboard. The other computer can also request access to your camera and microphone.</source>
+        <translation>モニター、キーボード、マウス、音声、クリップボードを共有します。相手のコンピュータがカメラやマイクへのアクセスを求めることもあります。</translation>
+    </message>
+    <message>
         <source>Accept</source>
         <translation>許可</translation>
     </message>
@@ -830,6 +956,14 @@
     <message>
         <source>Its main monitor shows your screen and the rest extend it. If it only has one, nothing is extended.</source>
         <translation>相手のメインモニターに自分の画面が表示され、残りのモニターで拡張します。1 台しかない場合は拡張されません。</translation>
+    </message>
+    <message>
+        <source> You’ll also share your audio and clipboard. The other computer can request access to your camera and microphone.</source>
+        <translation>音声とクリップボードも共有します。相手のコンピュータがカメラやマイクへのアクセスを求めることがあります。</translation>
+    </message>
+    <message>
+        <source> You also share your Mac’s audio and clipboard.</source>
+        <translation>Mac の音声とクリップボードも共有します。</translation>
     </message>
     <message>
         <source>Drawing of how the desk will look</source>
@@ -1030,6 +1164,18 @@
     <message>
         <source>The other computer&apos;s microphone is open</source>
         <translation>相手のマイクが使用中です</translation>
+    </message>
+    <message>
+        <source>Close camera</source>
+        <translation>カメラを閉じる</translation>
+    </message>
+    <message>
+        <source>View camera in a window</source>
+        <translation>カメラの映像をウインドウに表示</translation>
+    </message>
+    <message>
+        <source>Press Control + Option + Esc or both Ctrl keys to return to your Mac.</source>
+        <translation>Control + Option + Esc または左右の Ctrl キーを同時に押すと、Mac に戻ります。</translation>
     </message>
     <message>
         <source>Press Left Ctrl and Right Ctrl together to switch computers.</source>
