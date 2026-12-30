@@ -853,13 +853,15 @@ private Q_SLOTS:
             o["paquetes"] = QJsonObject{{"prueba", p}};
             files["/latest/download/actualizar.json"] = QJsonDocument(o).toJson();
         };
-        const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba", int timeout = 250) {
+        const auto detects = [&](const QString &current = "0.0.1", const QString &system = "prueba") {
             Updater a(system);
             a.m_baseUrl = QString("http://127.0.0.1:%1").arg(web.serverPort());
             a.m_current = current;
             requested.clear();
-            a.setEnabled(true);
-            return QTest::qWaitFor([&] { return a.state() == Updater::State::Available; }, timeout);
+            // Wait for the answer, however slow the machine is
+            QSignalSpy answered(&a, &Updater::checked);
+            a.checkNow();
+            return answered.wait(10000) && a.state() == Updater::State::Available;
         };
         QVERIFY(!detects());
         {
@@ -875,7 +877,7 @@ private Q_SLOTS:
             QTRY_COMPARE(a.state(), Updater::State::Available);
             QVERIFY(!a.m_retry.isActive());
         }
-        QVERIFY(detects("0.0.1", "prueba", 5000)); // first network poll can take longer on a busy CI runner
+        QVERIFY(detects());
         QVERIFY(!detects("0.0.2") && !detects("0.1.0"));
         QVERIFY(!detects("0.0.1", "arch"));
         for (const auto &c : QList<QJsonObject>{{{"version", "0.0.9"}}, {{"sha256", QString(64, '2')}}, {{"firma", QString(128, '0')}}, {{"firma", ""}}, {{"nombre", "../p.bin"}}, {{"nombre", ".p"}}, {{"nombre", "a/b"}}, {{"bytes", 0}}, {{"bytes", 1e12}}}) {
@@ -1615,6 +1617,39 @@ private Q_SLOTS:
         su.reset();
         QCOMPARE(log.last(), QString("close"));
     }
+    void videoReconnectAfterPause()
+    {
+        PeerSide lender, user;
+        pairPeers(lender, user);
+        QStringList log;
+        QPointer<FakeTarget> target;
+        std::unique_ptr<Session> sl, su;
+        Session::Parts pl, pu;
+        pl.monitors = [] { return QList<Monitor>{{0, 0, 640, 480}}; };
+        pl.capture = [] { return std::make_unique<NullCapture>(); };
+        pl.hidden = true;
+        pu.target = [&] { auto p = std::make_unique<FakeTarget>(&log); target = p.get(); return p; };
+        connect(&lender.net, &Network::opened, this, [&] { sl = std::make_unique<Session>(&lender.net, pl); });
+        connect(&user.net, &Network::opened, this, [&] { su = std::make_unique<Session>(&user.net, pu); });
+        lender.net.connectTo(user.self.fingerprint(), Role::Lend);
+        QTRY_VERIFY(user.requested);
+        user.net.link()->reply(true);
+        QTRY_VERIFY(su && target && log.contains("start 0"));
+        // A large frame backs up the video channel and pauses the target to bound latency.
+        Q_EMIT target->packet(0, true, QByteArray(3 << 20, 'x'));
+        QVERIFY(log.contains("pause 0 1"));
+        QPointer<Channel> video;
+        for (auto *c : su->findChildren<Channel *>()) if (c->type() == "video" && c->number() == 0) video = c;
+        QVERIFY(video);
+        video->findChild<QSslSocket *>()->abort();
+        // The resume timer dies with the channel, so reopening it has to unpause the target explicitly.
+        QTRY_VERIFY(log.contains("pause 0 0"));
+        QTRY_VERIFY(log.filter("start 0").size() >= 2);
+        user.net.closeLink();
+        QTRY_VERIFY(!lender.net.link());
+        sl.reset();
+        su.reset();
+    }
     // On the using side, its owner is in charge: via its toggles, and just by touching their mouse or keyboard
     void ownerHasPriority()
     {
@@ -2287,6 +2322,7 @@ private Q_SLOTS:
             int key;
         };
         QList<Event> events;
+        QList<QPointF> warps;
         bool useTestCursor = false;
         QPointF testCursor;
         NullCapture *input = nullptr;
@@ -2303,6 +2339,9 @@ private Q_SLOTS:
                 CGPoint p{};
                 if (auto *ev = CGEventCreate(nullptr)) { p = CGEventGetLocation(ev); CFRelease(ev); }
                 return QPointF::fromCGPoint(p);
+            }, [&](CGPoint p) {
+                warps << QPointF::fromCGPoint(p);
+                if (useTestCursor) testCursor = QPointF::fromCGPoint(p);
             });
         };
         pl.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 1024, 768}}; };
@@ -2401,6 +2440,13 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(!su->localInputActive(), Session::LocalGraceMs + 1500);
         QTest::qWait(100);
         QVERIFY(events.isEmpty());
+        // A wheel has no position of its own, so it must first return to the last remote point.
+        Q_EMIT input->mouseWheel(120, 0);
+        QTRY_COMPARE(warps.size(), 1);
+        QCOMPARE(displayAt(warps.first()), first);
+        QCOMPARE(events.size(), 1);
+        QCOMPARE(events.first().type, kCGEventScrollWheel);
+        events.clear();
         // Restore a cursor over a shared display for the pointer-while-keyboard-disabled checks below.
         testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
         su->allowInput(false, true);
@@ -2425,6 +2471,7 @@ private Q_SLOTS:
         QCOMPARE(events[0].type, kCGEventScrollWheel);
         QCOMPARE(events[1].type, kCGEventRightMouseDown);
         QCOMPARE(displayAt(events[1].position), movedId);
+        QCOMPARE(warps.size(), 1); // the pointer was already over a shared display
         su->allowInput(false, true);
         QTRY_COMPARE(events.size(), 3);
         QCOMPARE(events.last().type, kCGEventRightMouseUp);

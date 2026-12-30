@@ -26,7 +26,8 @@ std::unique_ptr<ClipboardBackend> clipboard(NSPasteboard *board);
 #endif
 std::shared_ptr<void> keepAwake();
 // Tests and --hidden: inspect input without posting it to the desktop.
-std::unique_ptr<Target> targetWithoutInput(std::function<void(CGEventRef)> collect = {}, std::function<QPointF()> cursor = {});
+std::unique_ptr<Target> targetWithoutInput(std::function<void(CGEventRef)> collect = {}, std::function<QPointF()> cursor = {},
+                                            std::function<void(CGPoint)> warp = {});
 
 // Quartz uses points; the protocol uses pixels.
 struct Output {

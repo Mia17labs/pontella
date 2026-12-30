@@ -184,8 +184,8 @@ class MacTarget final : public Target
 {
 public:
     using CursorQuery = std::function<QPointF()>;
-    explicit MacTarget(std::function<void(CGEventRef)> collect = {}, CursorQuery cursor = {})
-        : m_collect(std::move(collect)), m_cursor(std::move(cursor))
+    explicit MacTarget(std::function<void(CGEventRef)> collect = {}, CursorQuery cursor = {}, std::function<void(CGPoint)> warp = {})
+        : m_collect(std::move(collect)), m_cursor(std::move(cursor)), m_warp(std::move(warp))
     {
         m_repeat.setTimerType(Qt::PreciseTimer);
         connect(&m_repeat, &QTimer::timeout, this, [this] {
@@ -345,7 +345,13 @@ public:
         m_wheel += QPointF(-h / 3., v / 3.);
         const QPoint p = m_wheel.toPoint();
         m_wheel -= p;
-        if (!p.isNull()) post(CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitPixel, 2, p.y(), p.x()));
+        if (p.isNull()) return;
+        // Wheel events have no position: bring the pointer back before scrolling the owner's own screen.
+        if (!syncPointer() && m_rects.size() == m_bounds.size() && m_index < m_rects.size()) {
+            const auto pos = point();
+            if (m_warp) m_warp(pos); else CGWarpMouseCursorPosition(pos);
+        }
+        post(CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitPixel, 2, p.y(), p.x()));
     }
     void keyEvent(quint16 c, bool on) override
     {
@@ -535,6 +541,7 @@ private:
     std::array<bool, Monitor::Max> m_watching{};
     std::function<void(CGEventRef)> m_collect;
     CursorQuery m_cursor;
+    std::function<void(CGPoint)> m_warp;
     bool m_here = false, m_pointer = false, m_ready = false, m_first = false;
     QPointF m_pos, m_wheel, m_previous;
     int m_index = 0, m_clicks = 0, m_lastButton = -1;
@@ -547,8 +554,9 @@ private:
 
 bool Target::available() { return QGuiApplication::platformName() == "cocoa"; }
 std::unique_ptr<Target> Target::create(const QString &) { return std::make_unique<MacTarget>(); }
-std::unique_ptr<Target> Mac::targetWithoutInput(std::function<void(CGEventRef)> collect, std::function<QPointF()> cursor)
+std::unique_ptr<Target> Mac::targetWithoutInput(std::function<void(CGEventRef)> collect, std::function<QPointF()> cursor,
+                                                std::function<void(CGPoint)> warp)
 {
     if (!collect) collect = [](CGEventRef) {};
-    return std::make_unique<MacTarget>(std::move(collect), std::move(cursor));
+    return std::make_unique<MacTarget>(std::move(collect), std::move(cursor), std::move(warp));
 }

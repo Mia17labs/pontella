@@ -432,7 +432,8 @@ void Session::setWifiFast(bool fast)
 void Session::attachVideo(Channel *c)
 {
     const int n = c->number();
-    m_paused[n] = false;
+    // A dropped channel takes its resume timer with it; tell the target directly when reconnecting.
+    if (std::exchange(m_paused[n], false) && m_target) m_target->setPaused(n, false);
     const auto start = [this, n] { if (m_target) m_target->startVideo(n); };
     connect(c, &Channel::ready, this, start);
     connect(c, &Channel::message, this, [this, n, start](char t, const QByteArray &d) {
