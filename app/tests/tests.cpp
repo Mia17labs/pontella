@@ -1125,6 +1125,31 @@ private Q_SLOTS:
         notifySystem(Window::tr("Ready to paste"), Window::tr("You can paste %1 now.").arg(QString::fromUtf8("«Vídeo & <b>fotos</b>»")));
         QTest::qWait(9000);
     }
+    // A concealed item reported without its contents still invalidates older content, but re-reading it does not.
+    void clipboardPrivate()
+    {
+        FakeClipboard backend;
+        Clipboard clipboard(&backend);
+        QSignalSpy other(&clipboard, &Clipboard::otherContent);
+        const auto load = [&](const char *revision) {
+            auto hidden = std::make_unique<QMimeData>();
+            hidden->setData("x-kde-passwordManagerHint", "secret");
+            hidden->setData("application/x-pontella-private-revision", QByteArray(revision));
+            backend.data = std::move(hidden);
+        };
+        load("7");
+        clipboard.read();
+        QCOMPARE(clipboard.changes(), 1);
+        QCOMPARE(other.size(), 1);
+        QVERIFY(backend.data && backend.data->hasFormat("x-kde-passwordManagerHint"));
+        clipboard.read();
+        QCOMPARE(clipboard.changes(), 1);
+        QCOMPARE(other.size(), 1);
+        load("8");
+        clipboard.read();
+        QCOMPARE(clipboard.changes(), 2);
+        QCOMPARE(other.size(), 2);
+    }
     void clipboardBetweenSessions()
     {
         PeerSide lender, user;
@@ -2265,8 +2290,10 @@ private Q_SLOTS:
         bool useTestCursor = false;
         QPointF testCursor;
         NullCapture *input = nullptr;
+        FakeLocalInput *local = nullptr;
         Session::Parts pu, pl;
         pu.hidden = pl.hidden = true;
+        pu.localInput = [&] { auto p = std::make_unique<FakeLocalInput>(); local = p.get(); return p; };
         pu.target = [&] {
             return Mac::targetWithoutInput([&](CGEventRef e) {
                 events << Event{CGEventGetType(e), CGEventGetFlags(e), QPointF::fromCGPoint(CGEventGetLocation(e)),
@@ -2340,6 +2367,23 @@ private Q_SLOTS:
         const auto movedBounds = CGDisplayBounds(movedId);
         useTestCursor = true;
         testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
+        QVERIFY(local);
+        input->switchControl(true);
+        QTRY_VERIFY(sl->remoteControl());
+        events.clear();
+        // Both mouse and keyboard privileges are withdrawn by local activity, as happens in a real session.
+        Q_EMIT local->used();
+        QVERIFY(su->localInputActive());
+        Q_EMIT input->keyEvent(31, true);
+        Q_EMIT input->keyEvent(31, false);
+        QTest::qWait(100);
+        QVERIFY(events.isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(!su->localInputActive(), Session::LocalGraceMs + 1500);
+        QTRY_COMPARE(events.size(), 1);
+        QCOMPARE(events.first().type, kCGEventMouseMoved);
+        QCOMPARE(events.first().position, testCursor);
+        QCOMPARE(displayAt(events.first().position), movedId);
+        events.clear();
         su->allowInput(false, true);
         input->switchControl(true);
         Q_EMIT input->mouseMoved(20, 10);

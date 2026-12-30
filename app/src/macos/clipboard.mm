@@ -2,7 +2,9 @@
 #import <ImageIO/ImageIO.h>
 #include "mac.h"
 #include "clipboard.h"
+#include <QCoreApplication>
 #include <QImage>
+#include <QPointer>
 #include <QScopeGuard>
 #include <QUrl>
 
@@ -21,17 +23,14 @@ QImage decodeTiff(NSData *tiff)
     const auto release = qScopeGuard([&] { CGImageRelease(cg); });
     const size_t w = CGImageGetWidth(cg), h = CGImageGetHeight(cg);
     if (!w || !h || w > 16384 || h > 16384 || w * h > 100000000) return {};
-    QImage image(int(w), int(h), QImage::Format_RGBA8888_Premultiplied);
+    QImage image(int(w), int(h), QImage::Format_ARGB32_Premultiplied);
     if (image.isNull()) return {};
     CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     CGContextRef context = CGBitmapContextCreate(image.bits(), w, h, 8, size_t(image.bytesPerLine()), space,
         uint32_t(kCGImageAlphaPremultipliedFirst) | uint32_t(kCGBitmapByteOrder32Little));
     if (space) CGColorSpaceRelease(space);
     if (!context) return {};
-    // Core Graphics uses a bottom-left origin; QImage stores the first row at the top.
     CGContextSetBlendMode(context, kCGBlendModeCopy);
-    CGContextTranslateCTM(context, 0, h);
-    CGContextScaleCTM(context, 1, -1);
     CGContextDrawImage(context, CGRectMake(0, 0, w, h), cg);
     CGContextRelease(context);
     return image;
@@ -58,6 +57,7 @@ public:
             // Tell the shared clipboard that something new was copied without reading its contents.
             QMimeData hidden;
             hidden.setData(QStringLiteral("x-kde-passwordManagerHint"), "secret");
+            hidden.setData(QStringLiteral("application/x-pontella-private-revision"), QByteArray::number(m_board.changeCount));
             done(&hidden);
             return;
         }
@@ -81,11 +81,13 @@ public:
             NSData *tiff = [m_board dataForType:NSPasteboardTypeTIFF];
             if (tiff && tiff.length <= Clipboard::MaxSize) {
                 const auto count = m_board.changeCount;
+                QPointer<MacClipboard> self(this);
                 // Decode away from the UI thread. Clipboard sends a QImage from its compression worker.
                 dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
                     const QImage image = decodeTiff(tiff);
-                    QMetaObject::invokeMethod(this, [this, count, image, done] {
-                        if (m_board.changeCount != count) return;
+                    QMetaObject::invokeMethod(qApp, [self, count, image, done] {
+                        // The target may have closed while decoding; the backend owns the pasteboard.
+                        if (!self || self->m_board.changeCount != count) return;
                         std::unique_ptr<QMimeData> result;
                         if (!image.isNull()) {
                             result = std::make_unique<QMimeData>();

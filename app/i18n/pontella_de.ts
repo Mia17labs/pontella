@@ -310,6 +310,10 @@
         <translation>Die Monitore werden verliehen</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>Der Mac ist gesperrt oder im Ruhezustand. Entsperre ihn und versuche es erneut.</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>Das Bild konnte nicht codiert werden. Versuche es mit einer niedrigeren Auflösung.</translation>
     </message>

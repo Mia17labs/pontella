@@ -25,9 +25,9 @@ void Mac::requestRecording()
         [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"]];
 }
 
-static bool screenUnavailable()
+static bool screenUnavailable(CGDirectDisplayID display)
 {
-    if (CGDisplayIsAsleep(CGMainDisplayID())) return true;
+    if (CGDisplayIsAsleep(display)) return true;
     CFDictionaryRef session = CGSessionCopyCurrentDictionary();
     if (!session) return false;
     const void *locked = CFDictionaryGetValue(session, CFSTR("CGSSessionScreenIsLocked"));
@@ -49,16 +49,18 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
 @interface PontellaStream : NSObject <SCStreamOutput, SCStreamDelegate> {
     Mac::VideoEncoder _encoder;
     CVPixelBufferRef _last;
-    bool _watching, _paused, _pending;
+    bool _watching, _paused, _pending, _keyframe, _retryScheduled;
 }
 @property(strong) dispatch_queue_t queue;
 @property(strong) SCStream *stream;
+@property CGDirectDisplayID displayID;
 @property(copy) void (^frame)(bool, QByteArray);
 @property(copy) void (^systemAudio)(QByteArray);
 @property(copy) void (^fail)(QString);
 - (void)startVideo:(bool)on;
 - (void)setPaused:(bool)on;
-- (void)sendFrame:(bool)keyframe;
+- (void)sendFrame;
+- (void)scheduleRetry;
 - (void)close;
 @end
 
@@ -73,28 +75,55 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
     if (self.systemAudio) [s removeStreamOutput:self type:SCStreamOutputTypeAudio error:nil];
     [s stopCaptureWithCompletionHandler:nil];
 }
-- (void)sendFrame:(bool)keyframe
+- (void)sendFrame
 {
     if (_paused || !_watching || !_last) return;
-    if (screenUnavailable()) {
+    if (screenUnavailable(self.displayID)) {
         discardFrame(_last, _pending);
+        _watching = false;
+        self.fail(Target::tr("The Mac is locked or asleep. Unlock it and try again."));
         return;
     }
-    _pending = false;
+    const bool keyframe = _keyframe;
     bool error = false;
     auto t = _encoder.encode(_last, keyframe, &error);
-    if (!t.data.isEmpty()) self.frame(t.keyframe, std::move(t.data));
-    else if (error) {
+    if (!t.data.isEmpty()) {
+        if (keyframe && !t.keyframe) {
+            [self scheduleRetry];
+            return;
+        }
+        _pending = false;
+        if (t.keyframe) _keyframe = false;
+        self.frame(t.keyframe, std::move(t.data));
+    } else if (error) {
+        _pending = false;
         _watching = false;
         self.fail(Target::tr("Could not encode the display. Try a lower resolution."));
+    } else {
+        // Encoder dropped this frame: keep _pending and any requested keyframe until one is actually sent.
+        [self scheduleRetry];
     }
+}
+- (void)scheduleRetry
+{
+    if (_retryScheduled || _paused || !_watching || !_pending || !_last) return;
+    _retryScheduled = true;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 15 * NSEC_PER_MSEC), self.queue, ^{
+        self->_retryScheduled = false;
+        if (self->_paused || !self->_watching || !self->_pending || !self->_last) return;
+        [self sendFrame];
+    });
 }
 - (void)startVideo:(bool)on
 {
     dispatch_async(self.queue, ^{
         self->_watching = on;
         self->_paused = false;
-        if (on) [self sendFrame:true];
+        if (on) {
+            self->_keyframe = true;
+            self->_pending = self->_last != nullptr;
+            [self sendFrame];
+        }
     });
 }
 - (void)setPaused:(bool)on
@@ -102,7 +131,7 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
     dispatch_async(self.queue, ^{
         self->_paused = on;
         // Resending a large keyframe on every resume can cause an endless pause loop.
-        if (!on && self->_pending) [self sendFrame:false];
+        if (!on && self->_pending) [self sendFrame];
     });
 }
 - (void)stream:(SCStream *)s didStopWithError:(NSError *)error
@@ -123,6 +152,8 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
         const auto status = [a.firstObject[SCStreamFrameInfoStatus] integerValue];
         if (status == SCFrameStatusBlank || status == SCFrameStatusSuspended || status == SCFrameStatusStopped) {
             discardFrame(_last, _pending);
+            _watching = false;
+            self.fail(Target::tr("The Mac is locked or asleep. Unlock it and try again."));
             return;
         }
         if (status != SCFrameStatusComplete && status != SCFrameStatusStarted) return;
@@ -132,7 +163,7 @@ static void discardFrame(CVPixelBufferRef &last, bool &pending)
     if (_last) CVPixelBufferRelease(_last);
     _last = CVPixelBufferRetain(p);
     _pending = true;
-    [self sendFrame:false];
+    [self sendFrame];
 }
 @end
 
@@ -206,7 +237,10 @@ public:
         queryDisplays(0);
         m_watchdog.start(1500);
         QTimer::singleShot(18000, this, [this, lifetime = std::weak_ptr(m_lifetime)] {
-            if (!lifetime.expired() && !m_first)
+            if (lifetime.expired() || m_first) return;
+            if (std::any_of(m_displays.cbegin(), m_displays.cend(), [](const auto &d) { return screenUnavailable(d.id); }))
+                Q_EMIT lost(Target::tr("The Mac is locked or asleep. Unlock it and try again."));
+            else
                 Q_EMIT lost(Target::tr("No video received from macOS. Check Screen Recording access."));
         });
         return true;
@@ -343,7 +377,7 @@ private:
         for (int i = 0; i < m_rects.size(); ++i) {
             const auto &r = m_rects[i];
             const auto &b = m_bounds[i];
-            if (actual.x() < r.left() || actual.x() > r.right() || actual.y() < r.top() || actual.y() > r.bottom()) continue;
+            if (actual.x() < r.left() || actual.x() >= r.right() || actual.y() < r.top() || actual.y() >= r.bottom()) continue;
             m_index = i;
             m_pos = QPointF(b.x() + (actual.x() - r.x()) * b.width() / r.width(),
                             b.y() + (actual.y() - r.y()) * b.height() / r.height());
@@ -434,6 +468,7 @@ private:
         std::weak_ptr lifetime(m_lifetime);
         auto *f = [PontellaStream new];
         m_streams[n] = f;
+        f.displayID = screen.displayID;
         f.queue = dispatch_queue_create("Pontella.display", DISPATCH_QUEUE_SERIAL);
         f.fail = ^(QString error) {
             dispatch_async(dispatch_get_main_queue(), ^{ if (!lifetime.expired()) Q_EMIT lost(error); });

@@ -19,6 +19,8 @@ private:
     void close();
     bool m_camera, m_hardware;
     int m_w = 0, m_h = 0;
+    int m_skips = 0;
+    static constexpr int MaxSkips = 3;
     qint64 m_n = 0;
     VTCompressionSessionRef m_vt = nullptr;
     std::unique_ptr<Encoder> m_cpu;

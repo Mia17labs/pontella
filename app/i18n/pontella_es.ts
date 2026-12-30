@@ -310,6 +310,10 @@
         <translation>Se están prestando los monitores</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>El Mac está bloqueado o suspendido. Desbloquéalo e inténtalo de nuevo.</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>No se pudo comprimir la pantalla. Prueba con una resolución menor.</translation>
     </message>

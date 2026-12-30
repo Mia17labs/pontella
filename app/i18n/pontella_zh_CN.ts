@@ -310,6 +310,10 @@
         <translation>显示器正在借出中</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>Mac 已锁定或处于睡眠状态。请解锁后重试。</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>无法对屏幕画面进行编码。请尝试降低分辨率。</translation>
     </message>

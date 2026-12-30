@@ -158,7 +158,7 @@ pontella --check
 1. **Abra o Pontella nos dois computadores**, na mesma rede. Cada um aparece na lista do outro. Se não aparecer, digite o endereço IP dele.
 2. **Emparelhe.** Confira se as duas telas mostram os mesmos seis dígitos e aceite nas duas.
 3. **Conecte.** Escolha entre *Usar os monitores dele* e *Emprestar os meus*, selecione um modo de tela e aceite no outro computador.
-4. **Alterne com as duas teclas <kbd>Ctrl</kbd>.** Pressione <kbd>Ctrl</kbd> esquerda e direita juntas para passar o teclado e o mouse de um computador ao outro.
+4. **Alterne com as duas teclas <kbd>Ctrl</kbd>.** Pressione <kbd>Ctrl</kbd> esquerda e direita juntas para passar o teclado e o mouse de um computador ao outro. No Mac, as duas teclas <kbd>Ctrl</kbd> só retornam ao Mac; use **Ir para “…”** para voltar ao outro computador.
 
 ## Como funciona
 
@@ -194,6 +194,8 @@ Cada fluxo pesado usa sua própria conexão TLS, assim um arquivo grande não tr
 - **Senhas ficam fora do histórico da área de transferência** quando o seu gerenciador de senhas as marca como secretas.
 - **As atualizações são assinadas.** O Pontella só instala uma versão nova se você clicar em “Atualizar” e a assinatura for válida, venha de onde vier.
 - **Sem servidores, sem contas, sem telemetria.** A única consulta que ele faz na internet é para ver se há uma versão nova no GitHub: ao abrir, uma vez por dia, ao encerrar uma sessão e quando você pede. Ele não envia nada sobre você, e a busca automática pode ser desativada no menu Configurações.
+
+No Mac, as atualizações são manuais e o Pontella não verifica se há novas versões.
 
 Os computadores anunciam o nome e o sistema na rede local para se encontrarem. O Pontella usa a porta **47810**, TCP e UDP.
 

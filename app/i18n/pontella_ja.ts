@@ -310,6 +310,10 @@
         <translation>モニターを貸し出し中</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>Mac はロックされているかスリープ中です。ロックを解除してからもう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>画面をエンコードできませんでした。解像度を下げてみてください。</translation>
     </message>

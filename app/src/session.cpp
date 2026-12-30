@@ -103,8 +103,7 @@ void Session::updateRules()
     if (!keyboardAllowed()) releaseAll('k', m_heldKeys);
     if (!lending) {
         if (m_link) m_link->sendSession('c', QByteArray(1, char((mouseAllowed() ? 1 : 0) + (keyboardAllowed() ? 2 : 0))));
-        if (m_target && m_remote && (mouseAllowed() || keyboardAllowed()))
-            m_target->setRemoteInput(true, mouseAllowed());
+        if (m_target && m_remote) m_target->setRemoteInput(true, mouseAllowed());
     }
     Q_EMIT changed();
 }

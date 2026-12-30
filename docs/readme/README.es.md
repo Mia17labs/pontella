@@ -158,7 +158,7 @@ pontella --comprobar
 1. **Abre Pontella en los dos equipos**, en la misma red. Cada uno aparece en la lista del otro. Si no aparece, escribe su dirección IP.
 2. **Emparéjalos.** Comprueba que las dos pantallas enseñan las mismas seis cifras y acepta en las dos.
 3. **Conecta.** Elige si quieres *usar sus monitores* o *prestarle los tuyos*, escoge el modo y acepta en el otro equipo.
-4. **Cambia con los dos <kbd>Ctrl</kbd>.** Pulsa a la vez el izquierdo y el derecho para pasar el teclado y el ratón de un equipo al otro.
+4. **Cambia con los dos <kbd>Ctrl</kbd>.** Pulsa a la vez el izquierdo y el derecho para pasar el teclado y el ratón de un equipo al otro. En Mac, los dos <kbd>Ctrl</kbd> solo sirven para volver al Mac; usa **Pasar a…** para volver al otro equipo.
 
 ## Cómo funciona
 
@@ -194,6 +194,8 @@ Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena
 - **Las contraseñas no quedan en el historial del portapapeles** si tu gestor las marca como secretas.
 - **Las actualizaciones van firmadas.** Pontella solo instala una versión nueva si pulsas «Actualizar» y su firma es buena, venga de donde venga.
 - **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. No envía nada tuyo, y las búsquedas automáticas se pueden quitar en el menú Ajustes.
+
+En Mac, las actualizaciones son manuales y Pontella no comprueba si hay versiones nuevas.
 
 Los equipos anuncian su nombre y su sistema en la red local para encontrarse. Pontella usa el puerto **47810**, TCP y UDP.
 

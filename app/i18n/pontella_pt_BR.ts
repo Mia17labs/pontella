@@ -310,6 +310,10 @@
         <translation>Os monitores estão emprestados</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>O Mac está bloqueado ou em repouso. Desbloqueie-o e tente novamente.</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>Não foi possível codificar a imagem da tela. Tente uma resolução menor.</translation>
     </message>

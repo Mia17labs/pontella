@@ -52,6 +52,7 @@ void Mac::VideoEncoder::close()
     }
     m_cpu.reset();
     m_n = 0;
+    m_skips = 0;
 }
 
 void Mac::VideoEncoder::prepare(int w, int h)
@@ -112,8 +113,15 @@ Encoder::Packet Mac::VideoEncoder::encode(CVPixelBufferRef image, bool keyframe,
             });
         if (!e) e = VTCompressionSessionCompleteFrames(m_vt, pts);
         const bool bad = callbackStatus != noErr || (gotSample && (packet.data.isEmpty() || (keyframe && !packet.keyframe)));
-        if (!e && !bad) return gotSample ? packet : Encoder::Packet{};
-        // Hardware sessions can run out mid-stream. A frame that was simply dropped is not an error.
+        if (!e && !bad) {
+            if (gotSample) {
+                m_skips = 0;
+                return packet;
+            }
+            // A frame that was simply dropped is not an error. Retry shortly; a run of skips falls back to x264.
+            if (++m_skips < MaxSkips) return {};
+        }
+        // Hardware sessions can run out mid-stream. Actual errors fall back to x264 immediately.
         m_hardware = false;
         prepare(w, h);
         keyframe = true;

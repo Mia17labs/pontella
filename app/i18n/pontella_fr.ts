@@ -310,6 +310,10 @@
         <translation>Les moniteurs sont prêtés</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>Le Mac est verrouillé ou en veille. Déverrouillez-le et réessayez.</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>Impossible d’encoder l’image de l’écran. Essayez une résolution plus basse.</translation>
     </message>

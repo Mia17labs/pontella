@@ -380,7 +380,9 @@ private Q_SLOTS:
                 memset(CVPixelBufferGetBaseAddressOfPlane(p, k), k ? 128 : 64 + i * 8,
                     CVPixelBufferGetHeightOfPlane(p, k) * CVPixelBufferGetBytesPerRowOfPlane(p, k));
             CVPixelBufferUnlockBaseAddress(p, 0);
-            auto t = encoder.encode(p, i == 7);
+            bool encodeError = true;
+            auto t = encoder.encode(p, i == 7, &encodeError);
+            QVERIFY(!encodeError);
             if (i == 0 || i == 7) {
                 QVERIFY(t.keyframe);
                 QVERIFY(t.data.startsWith(QByteArray("\0\0\0\1", 4)));
@@ -400,6 +402,9 @@ private Q_SLOTS:
         QTRY_COMPARE(done.size(), 1);
         QTRY_COMPARE(receiver.videoSize(), QSize(640, 480));
         QTRY_VERIFY(qAbs(qRed(receiver.stats().center) - 158) < 8);
+        bool encodeError = false;
+        QVERIFY(encoder.encode(nullptr, false, &encodeError).data.isEmpty());
+        QVERIFY(encodeError);
     }
 
     void audio_data()
@@ -496,6 +501,8 @@ private Q_SLOTS:
             const int before = shared.changes();
             shared.read();
             QCOMPARE(shared.changes(), before + 1);
+            shared.read(); // re-reading the same concealed revision on reconnect is not a new copy
+            QCOMPARE(shared.changes(), before + 1);
             QVERIFY([board.types containsObject:@"org.nspasteboard.ConcealedType"]);
         }
         clipboard->set(Clipboard::toMime({true, {{"texto", "other"}}}));
@@ -513,9 +520,11 @@ private Q_SLOTS:
             QCOMPARE(m->data("image/png"), png.data());
         });
         // TIFF is decoded away from the UI thread and handed to Clipboard as a QImage for compression.
+        // Four distinct corner colours catch flips and channel swaps independently.
         QImage gradient(20, 10, QImage::Format_RGB32);
         for (int y = 0; y < gradient.height(); ++y)
-            for (int x = 0; x < gradient.width(); ++x) gradient.setPixelColor(x, y, y < 5 ? QColor(Qt::red) : QColor(Qt::blue));
+            for (int x = 0; x < gradient.width(); ++x)
+                gradient.setPixelColor(x, y, y < 5 ? (x < 10 ? QColor(Qt::red) : QColor(Qt::green)) : (x < 10 ? QColor(Qt::blue) : QColor(Qt::yellow)));
         QBuffer gradientPng;
         QVERIFY(gradientPng.open(QIODevice::WriteOnly));
         QVERIFY(gradient.save(&gradientPng, "PNG"));
@@ -533,8 +542,12 @@ private Q_SLOTS:
         QTRY_VERIFY_WITH_TIMEOUT(gotImage, 5000);
         QVERIFY(gotImage);
         QCOMPARE(decoded.size(), QSize(20, 10));
-        QVERIFY(decoded.pixelColor(10, 2).red() > 200);
-        QVERIFY(decoded.pixelColor(10, 7).blue() > 200);
+        const auto topLeft = decoded.pixelColor(2, 2), topRight = decoded.pixelColor(17, 2);
+        const auto bottomLeft = decoded.pixelColor(2, 7), bottomRight = decoded.pixelColor(17, 7);
+        QVERIFY(topLeft.red() > 200 && topLeft.green() < 60 && topLeft.blue() < 60);
+        QVERIFY(topRight.green() > 200 && topRight.red() < 60 && topRight.blue() < 60);
+        QVERIFY(bottomLeft.blue() > 200 && bottomLeft.red() < 70 && bottomLeft.green() < 70);
+        QVERIFY(bottomRight.red() > 200 && bottomRight.green() > 200 && bottomRight.blue() < 80);
         clipboard->set(Clipboard::toMime({false, {{"png", png.data()}}}));
         QCOMPARE(QByteArray::fromNSData([board dataForType:NSPasteboardTypePNG]), png.data());
         const auto paths = QStringList{"/prueba/archivo uno", "/prueba/ñ"};

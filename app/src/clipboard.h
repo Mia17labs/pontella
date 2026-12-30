@@ -50,7 +50,7 @@ private:
     QPointer<ClipboardBackend> m_backend;
     QTimer m_debounce;
     QByteArray m_lastHash; // prevents bounce-back
-    QByteArray m_filesHash, m_mutedHash;
+    QByteArray m_filesHash, m_mutedHash, m_privateRevision;
     QElapsedTimer m_since;
     int m_seq = 0, m_changes = 0;
     bool m_muted = false, m_resend = false;

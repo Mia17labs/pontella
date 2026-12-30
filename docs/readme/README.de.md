@@ -158,7 +158,7 @@ pontella --check
 1. **Öffne Pontella auf beiden Computern** im selben Netzwerk. Beide tauchen in der Liste des jeweils anderen auf. Wenn nicht, gib die IP-Adresse ein.
 2. **Kopple sie.** Prüfe, ob beide Bildschirme dieselben sechs Ziffern zeigen, und nimm auf beiden an.
 3. **Verbinde dich.** Wähle zwischen *Seine Monitore nutzen* und *Meine verleihen*, suche einen Anzeigemodus aus und nimm auf dem anderen Computer an.
-4. **Wechsle mit beiden <kbd>Strg</kbd>-Tasten.** Drücke linke und rechte <kbd>Strg</kbd>-Taste zusammen, um Tastatur und Maus zwischen den Computern umzuschalten.
+4. **Wechsle mit beiden <kbd>Strg</kbd>-Tasten.** Drücke linke und rechte <kbd>Strg</kbd>-Taste zusammen, um Tastatur und Maus zwischen den Computern umzuschalten. Auf einem Mac führen beide <kbd>Strg</kbd>-Tasten nur zurück zum Mac; mit **Zu „…“ wechseln** geht es zurück zum anderen Computer.
 
 ## So funktioniert es
 
@@ -194,6 +194,8 @@ Jeder größere Datenstrom hat seine eigene TLS-Verbindung, sodass eine große D
 - **Passwörter landen nicht im Verlauf der Zwischenablage**, wenn dein Passwortmanager sie als geheim markiert.
 - **Updates sind signiert.** Pontella installiert eine neue Version nur, wenn du auf „Aktualisieren“ drückst und die Signatur gültig ist – ganz gleich, woher sie geladen wurde.
 - **Keine Server, keine Konten, keine Telemetrie.** Das Einzige, was Pontella im Internet abfragt, ist, ob es auf GitHub eine neue Version gibt – beim Start, einmal am Tag, nach einer Sitzung und auf deinen Wunsch. Es sendet nichts über dich, und die automatische Suche lässt sich im Menü „Einstellungen“ abschalten.
+
+Auf dem Mac sind Updates manuell und Pontella prüft nicht auf neue Versionen.
 
 Computer geben ihren Namen und ihr System im lokalen Netzwerk bekannt, damit sie einander finden. Pontella verwendet Port **47810**, TCP und UDP.
 

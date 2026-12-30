@@ -310,6 +310,10 @@
         <translation>Мониторы предоставлены другому компьютеру</translation>
     </message>
     <message>
+        <source>The Mac is locked or asleep. Unlock it and try again.</source>
+        <translation>Mac заблокирован или находится в спящем режиме. Разблокируйте его и повторите попытку.</translation>
+    </message>
+    <message>
         <source>Could not encode the display. Try a lower resolution.</source>
         <translation>Не удалось закодировать изображение. Попробуйте уменьшить разрешение.</translation>
     </message>
