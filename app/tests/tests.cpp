@@ -2322,7 +2322,6 @@ private Q_SLOTS:
             int key;
         };
         QList<Event> events;
-        QList<QPointF> warps;
         bool useTestCursor = false;
         QPointF testCursor;
         NullCapture *input = nullptr;
@@ -2339,9 +2338,6 @@ private Q_SLOTS:
                 CGPoint p{};
                 if (auto *ev = CGEventCreate(nullptr)) { p = CGEventGetLocation(ev); CFRelease(ev); }
                 return QPointF::fromCGPoint(p);
-            }, [&](CGPoint p) {
-                warps << QPointF::fromCGPoint(p);
-                if (useTestCursor) testCursor = QPointF::fromCGPoint(p);
             });
         };
         pl.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 1024, 768}}; };
@@ -2430,6 +2426,24 @@ private Q_SLOTS:
         QCOMPARE(events.first().position, testCursor);
         QCOMPARE(displayAt(events.first().position), first);
         events.clear();
+        // Posted moves are asynchronous: the real cursor reported by macOS can still be on the old display.
+        testCursor = QPointF(CGRectGetMidX(firstBounds), CGRectGetMidY(firstBounds));
+        Q_EMIT input->mouseMoved(600, 0);
+        QTRY_COMPARE(events.size(), 1);
+        QCOMPARE(events.first().type, kCGEventMouseMoved);
+        QCOMPARE(displayAt(events.first().position), movedId);
+        const auto crossed = events.first().position;
+        events.clear();
+        Q_EMIT input->mouseWheel(120, 0);
+        Q_EMIT input->mouseButton(0x110, true);
+        Q_EMIT input->mouseButton(0x110, false);
+        QTRY_COMPARE(events.size(), 3);
+        QCOMPARE(events[0].type, kCGEventScrollWheel);
+        QCOMPARE(events[1].type, kCGEventLeftMouseDown);
+        QCOMPARE(events[2].type, kCGEventLeftMouseUp);
+        QCOMPARE(events[1].position, crossed);
+        QCOMPARE(displayAt(events[1].position), movedId);
+        events.clear();
         // In Extend mode the owner may stay on the Mac's own screen, outside every shared virtual display.
         const auto ownBounds = CGDisplayBounds(primary);
         testCursor = QPointF(CGRectGetMidX(ownBounds), CGRectGetMidY(ownBounds));
@@ -2442,10 +2456,10 @@ private Q_SLOTS:
         QVERIFY(events.isEmpty());
         // A wheel has no position of its own, so it must first return to the last remote point.
         Q_EMIT input->mouseWheel(120, 0);
-        QTRY_COMPARE(warps.size(), 1);
-        QCOMPARE(displayAt(warps.first()), first);
-        QCOMPARE(events.size(), 1);
-        QCOMPARE(events.first().type, kCGEventScrollWheel);
+        QTRY_COMPARE(events.size(), 2);
+        QCOMPARE(events[0].type, kCGEventMouseMoved);
+        QCOMPARE(events[0].position, crossed);
+        QCOMPARE(events[1].type, kCGEventScrollWheel);
         events.clear();
         // Restore a cursor over a shared display for the pointer-while-keyboard-disabled checks below.
         testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
@@ -2471,7 +2485,6 @@ private Q_SLOTS:
         QCOMPARE(events[0].type, kCGEventScrollWheel);
         QCOMPARE(events[1].type, kCGEventRightMouseDown);
         QCOMPARE(displayAt(events[1].position), movedId);
-        QCOMPARE(warps.size(), 1); // the pointer was already over a shared display
         su->allowInput(false, true);
         QTRY_COMPARE(events.size(), 3);
         QCOMPARE(events.last().type, kCGEventRightMouseUp);
