@@ -143,7 +143,18 @@ bool Clipboard::isNew(const QByteArray &h)
 void Clipboard::sendMime(const QMimeData *m)
 {
     const bool resendNow = std::exchange(m_resend, false);
-    if (!m || m->hasFormat(Marker)) return; // placed by Pontella
+    if (!m || m->hasFormat(Marker)) return; // empty or placed by Pontella
+    if (m->data(KdeSecretMime) == "secret" && !m->hasText() && !m->hasImage() && !m->hasUrls() && !m->hasFormat("image/png")) {
+        // The backend saw a concealed item without exposing its contents. It still supersedes older content,
+        // including incoming files, but there is nothing to send.
+        ++m_seq;
+        ++m_changes;
+        m_lastHash.clear();
+        m_filesHash.clear();
+        m_mutedHash.clear();
+        Q_EMIT otherContent();
+        return;
+    }
     const auto urls = m->hasUrls() ? m->urls() : QList<QUrl>();
     QStringList paths;
     QCryptographicHash h(QCryptographicHash::Sha256);

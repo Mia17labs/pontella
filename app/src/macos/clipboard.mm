@@ -1,11 +1,41 @@
 #import <AppKit/AppKit.h>
+#import <ImageIO/ImageIO.h>
 #include "mac.h"
 #include "clipboard.h"
+#include <QImage>
+#include <QScopeGuard>
 #include <QUrl>
 
 namespace {
 NSString *const marker = @"io.github.paell0.Pontella.clipboard";
 NSString *const concealed = @"org.nspasteboard.ConcealedType";
+NSString *const transient = @"org.nspasteboard.TransientType";
+
+QImage decodeTiff(NSData *tiff)
+{
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)tiff, nullptr);
+    if (!source) return {};
+    CGImageRef cg = CGImageSourceCreateImageAtIndex(source, 0, nullptr);
+    CFRelease(source);
+    if (!cg) return {};
+    const auto release = qScopeGuard([&] { CGImageRelease(cg); });
+    const size_t w = CGImageGetWidth(cg), h = CGImageGetHeight(cg);
+    if (!w || !h || w > 16384 || h > 16384 || w * h > 100000000) return {};
+    QImage image(int(w), int(h), QImage::Format_RGBA8888_Premultiplied);
+    if (image.isNull()) return {};
+    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef context = CGBitmapContextCreate(image.bits(), w, h, 8, size_t(image.bytesPerLine()), space,
+        uint32_t(kCGImageAlphaPremultipliedFirst) | uint32_t(kCGBitmapByteOrder32Little));
+    if (space) CGColorSpaceRelease(space);
+    if (!context) return {};
+    // Core Graphics uses a bottom-left origin; QImage stores the first row at the top.
+    CGContextSetBlendMode(context, kCGBlendModeCopy);
+    CGContextTranslateCTM(context, 0, h);
+    CGContextScaleCTM(context, 1, -1);
+    CGContextDrawImage(context, CGRectMake(0, 0, w, h), cg);
+    CGContextRelease(context);
+    return image;
+}
 
 class MacClipboard final : public ClipboardBackend
 {
@@ -23,8 +53,14 @@ public:
     void read(std::function<void(const QMimeData *)> done) override
     {
         const auto types = m_board.types;
-        if ([types containsObject:marker] || [types containsObject:concealed] ||
-            [types containsObject:@"org.nspasteboard.TransientType"]) { done(nullptr); return; }
+        if ([types containsObject:marker] || !types.count) { done(nullptr); return; }
+        if ([types containsObject:concealed] || [types containsObject:transient]) {
+            // Tell the shared clipboard that something new was copied without reading its contents.
+            QMimeData hidden;
+            hidden.setData(QStringLiteral("x-kde-passwordManagerHint"), "secret");
+            done(&hidden);
+            return;
+        }
         QMimeData m;
         if ([types containsObject:NSPasteboardTypeFileURL]) {
             QList<QUrl> urls;
@@ -38,14 +74,28 @@ public:
         } else if ([types containsObject:NSPasteboardTypeString]) {
             m.setText(QString::fromNSString([m_board stringForType:NSPasteboardTypeString]));
             if ([types containsObject:NSPasteboardTypeHTML]) m.setHtml(QString::fromNSString([m_board stringForType:NSPasteboardTypeHTML]));
-        } else if ([types containsObject:NSPasteboardTypePNG] || [types containsObject:NSPasteboardTypeTIFF]) {
+        } else if ([types containsObject:NSPasteboardTypePNG]) {
             NSData *d = [m_board dataForType:NSPasteboardTypePNG];
-            if (!d) {
-                NSData *tiff = [m_board dataForType:NSPasteboardTypeTIFF];
-                if (tiff && tiff.length <= Clipboard::MaxSize)
-                    d = [[NSBitmapImageRep imageRepWithData:tiff] representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
-            }
             if (d && d.length <= Clipboard::MaxSize) m.setData("image/png", QByteArray::fromNSData(d));
+        } else if ([types containsObject:NSPasteboardTypeTIFF]) {
+            NSData *tiff = [m_board dataForType:NSPasteboardTypeTIFF];
+            if (tiff && tiff.length <= Clipboard::MaxSize) {
+                const auto count = m_board.changeCount;
+                // Decode away from the UI thread. Clipboard sends a QImage from its compression worker.
+                dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+                    const QImage image = decodeTiff(tiff);
+                    QMetaObject::invokeMethod(this, [this, count, image, done] {
+                        if (m_board.changeCount != count) return;
+                        std::unique_ptr<QMimeData> result;
+                        if (!image.isNull()) {
+                            result = std::make_unique<QMimeData>();
+                            result->setImageData(image);
+                        }
+                        done(result.get());
+                    }, Qt::QueuedConnection);
+                });
+                return;
+            }
         }
         done(&m);
     }

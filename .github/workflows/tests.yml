@@ -86,3 +86,18 @@ jobs:
           export PATH="$PWD/libs/qt/bin:$PWD/libs/openssl/bin:$PWD/libs/ffmpeg/bin:$PATH"
           export QT_QPA_FONTDIR='C:\Windows\Fonts'
           bash app/tests/run_all.sh build/tests.exe 3
+
+  macos:
+    name: macOS arm64
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      JOBS: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dependencies and app
+        run: |
+          ./app/macos/setup.sh
+          ./app/macos/build.sh

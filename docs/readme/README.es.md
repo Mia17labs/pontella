@@ -27,7 +27,7 @@ Windows, Linux y macOS. Sin cuentas, sin nube y sin cables.
 
 **Descargar 0.3.1:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst)
 
-**Pontella para Mac:** [Instalación y permisos](../macos.md) · [Crear la aplicación y el DMG](../macos.md#compilar-y-probar)
+**Pontella para Mac:** [Guía del Mac](../macos.md) · [Crear la aplicación y el DMG](../macos.md#build-and-test)
 
 [Qué hace](#qué-hace) · [Modos](#modos-de-pantalla) · [¿O un switch KVM?](#pontella-o-un-switch-kvm) · [Instalar](#instalar) · [Primeros pasos](#primeros-pasos) · [Seguridad](#seguridad-y-privacidad) · [Preguntas](#preguntas-frecuentes) · [Compilar](../../app/LEEME.md#compilar)
 
@@ -44,7 +44,7 @@ Windows, Linux y macOS. Sin cuentas, sin nube y sin cables.
 Funciona en los dos sentidos, y cualquier sistema compatible puede hacer cualquiera de los dos papeles.
 
 > [!NOTE]
-> Pontella está en desarrollo. Probado en equipos reales: Windows ↔ Windows, Windows ↔ Arch Linux y macOS. Ubuntu se ha probado sobre todo en máquinas virtuales.
+> Pontella está en desarrollo. Probado en equipos reales: Windows ↔ Windows, Windows ↔ Arch Linux y macOS ↔ macOS. Ubuntu se ha probado sobre todo en máquinas virtuales.
 
 ## Qué hace
 
@@ -131,7 +131,7 @@ Instala Pontella en **los dos** equipos. Descarga la 0.3.1 para [Windows](https:
 
 **Windows**: ejecuta `Pontella-<versión>-instalador.exe`. Todavía no va firmado, así que SmartScreen avisará.
 
-**macOS 14 o posterior, Apple Silicon:** abre la [aplicación y el DMG para Mac](../macos.md), arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Si macOS bloquea la primera apertura de una copia descargada, autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
+**macOS 14 o posterior, Apple Silicon:** todavía no hay una descarga precompilada. Compila la [aplicación y el DMG desde el código](../macos.md#build-and-test), arrastra **Pontella** a **Aplicaciones**, expulsa la imagen de disco y abre la aplicación. Permite la red local y las conexiones entrantes en una red de confianza. Si macOS bloquea la primera apertura de una copia descargada, autorízala en **Ajustes del Sistema → Privacidad y seguridad**.
 
 - Para manejar el otro equipo desde el Mac, elige **Prestarle los míos**. Pulsa **Control + Opción + Esc** para volver al Mac y **Pasar a…** para retomar la sesión.
 - Para manejar el Mac desde otro equipo, abre **Permisos del Mac**, autoriza Grabación de pantalla y Accesibilidad, cierra Pontella y vuelve a abrirla. Elige **Usar sus monitores** y **Replicar** o **Extender**.
@@ -158,7 +158,7 @@ pontella --comprobar
 1. **Abre Pontella en los dos equipos**, en la misma red. Cada uno aparece en la lista del otro. Si no aparece, escribe su dirección IP.
 2. **Emparéjalos.** Comprueba que las dos pantallas enseñan las mismas seis cifras y acepta en las dos.
 3. **Conecta.** Elige si quieres *usar sus monitores* o *prestarle los tuyos*, escoge el modo y acepta en el otro equipo.
-4. **Vuelve a tu equipo.** Pulsa los dos <kbd>Ctrl</kbd> a la vez o, en Mac, <kbd>Control</kbd> + <kbd>Opción</kbd> + <kbd>Esc</kbd>.
+4. **Cambia con los dos <kbd>Ctrl</kbd>.** Pulsa a la vez el izquierdo y el derecho para pasar el teclado y el ratón de un equipo al otro.
 
 ## Cómo funciona
 
@@ -192,8 +192,8 @@ Lo que pesa va por conexiones TLS separadas, así que un archivo grande no frena
 - **La cámara y el micrófono están apagados** hasta que un programa los usa, y la ventana lo avisa en rojo.
 - **Nada enorme sale sin querer.** Más de 100 MB o de 1000 archivos solo se envían si pulsas «Enviar», y con un clic cortas el portapapeles en los dos sentidos.
 - **Las contraseñas no quedan en el historial del portapapeles** si tu gestor las marca como secretas.
-- **Actualizaciones.** En Windows y Linux, Pontella verifica la firma antes de instalar. En Mac, cierra Pontella y sustituye la aplicación a mano. Es posible que debas volver a autorizarla.
-- **Sin cuentas ni telemetría.** Los paquetes de Windows y Linux consultan si hay una versión nueva en GitHub al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. Puedes desactivar las consultas automáticas en Ajustes. La versión de Mac omite estas consultas.
+- **Las actualizaciones van firmadas.** Pontella solo instala una versión nueva si pulsas «Actualizar» y su firma es buena, venga de donde venga.
+- **Sin servidores, sin cuentas y sin telemetría.** Lo único que pregunta a internet es si hay una versión nueva, en GitHub, al abrirse, una vez al día, al terminar una sesión y cuando se lo pides. No envía nada tuyo, y las búsquedas automáticas se pueden quitar en el menú Ajustes.
 
 Los equipos anuncian su nombre y su sistema en la red local para encontrarse. Pontella usa el puerto **47810**, TCP y UDP.
 

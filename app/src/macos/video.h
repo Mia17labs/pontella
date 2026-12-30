@@ -12,7 +12,7 @@ public:
     ~VideoEncoder();
     VideoEncoder(const VideoEncoder &) = delete;
     VideoEncoder &operator=(const VideoEncoder &) = delete;
-    Encoder::Packet encode(CVPixelBufferRef image, bool keyframe);
+    Encoder::Packet encode(CVPixelBufferRef image, bool keyframe, bool *error = nullptr);
     bool usesHardware() const { return m_vt; }
 private:
     void prepare(int w, int h);

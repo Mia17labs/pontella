@@ -27,7 +27,7 @@ Windows, Linux and macOS. No account, no cloud, no cables.
 
 **Download 0.3.1:** [Windows](https://github.com/paell0/pontella/releases/download/v0.3.1/Pontella-0.3.1-instalador.exe) · [Ubuntu 24.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu24.04_amd64.deb) · [Ubuntu 26.04](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella_0.3.1_ubuntu26.04_amd64.deb) · [Arch Linux](https://github.com/paell0/pontella/releases/download/v0.3.1/pontella-0.3.1-1-x86_64.pkg.tar.zst)
 
-**Pontella for Mac:** [Build the app and DMG](docs/building.md#macos) · [Guide in Spanish](docs/macos.md) · [Install and connect](#install)
+**Pontella for Mac:** [Build the app and DMG](docs/building.md#macos) · [Mac guide](docs/macos.md)
 
 [Features](#features) · [Display modes](#display-modes) · [Or a KVM switch?](#pontella-or-a-kvm-switch) · [Install](#install) · [Getting started](#getting-started) · [Security](#security-and-privacy) · [FAQ](#faq) · [Build](docs/building.md)
 
@@ -44,7 +44,7 @@ Windows, Linux and macOS. No account, no cloud, no cables.
 It works both ways, and any supported system can play either part.
 
 > [!NOTE]
-> Pontella is in active development. Tested on real hardware: Windows ↔ Windows, Windows ↔ Arch Linux and macOS. Ubuntu has been tested mostly on virtual machines.
+> Pontella is in active development. Tested on real hardware: Windows ↔ Windows, Windows ↔ Arch Linux and macOS ↔ macOS. Ubuntu has been tested mostly on virtual machines.
 
 ## Features
 
@@ -131,10 +131,10 @@ Install Pontella on **both** computers. Download 0.3.1 for [Windows](https://git
 
 **Windows**: run `Pontella-<version>-instalador.exe`. It is not signed yet, so SmartScreen will warn you.
 
-**macOS 14 or later, Apple Silicon:** open the [app and DMG for Mac](docs/macos.md), drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. If macOS blocks the first launch of a downloaded copy, allow it in **System Settings → Privacy & Security**.
+**macOS 14 or later, Apple Silicon:** there is no prebuilt download yet. Build the [application and DMG from source](docs/macos.md#build-and-test), drag **Pontella** to **Applications**, eject the disk image and open the app. Allow Local Network access and incoming connections on a trusted network. If macOS blocks the first launch of a downloaded copy, allow it in **System Settings → Privacy & Security**.
 
 - To control another computer from the Mac, choose **Lend it mine**. Press **Control + Option + Esc** to return to the Mac. Use **Switch to…** to resume.
-- To control the Mac from another computer, open **Mac permissions**, allow Screen Recording and Accessibility, then quit and reopen Pontella. Choose **Use its monitors** and either **Mirror** or **Extend**.
+- To control the Mac from another computer, open **Mac permissions**, click **Allow screen recording** and **Allow accessibility**, then quit and reopen Pontella. Choose **Use its monitors** and either **Mirror** or **Extend**.
 - The Mac plays system sound locally while sending it to the other computer. To receive a remote camera, open its viewer, which you can capture in OBS.
 
 **Ubuntu**
@@ -158,7 +158,7 @@ pontella --check
 1. **Open Pontella on both computers**, on the same network. Each one appears in the other's list. If it doesn't, type its IP address.
 2. **Pair them.** Check that both screens show the same six digits and accept on both.
 3. **Connect.** Choose whether to *use its monitors* or *lend it yours*, pick a display mode, and accept on the other computer.
-4. **Switch back.** Press both <kbd>Ctrl</kbd> keys together, or <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Esc</kbd> on a Mac.
+4. **Switch with both <kbd>Ctrl</kbd> keys.** Press left and right <kbd>Ctrl</kbd> together to move your keyboard and mouse between computers.
 
 ## How it works
 
@@ -192,8 +192,8 @@ Each heavy stream has its own TLS connection, so a large file doesn't hold up th
 - **Camera and microphone stay off** until an app uses them, and the window shows it in red.
 - **Nothing huge leaves by accident.** Over 100 MB or 1000 files are only sent when you press "Send", and one click turns the clipboard off in both directions.
 - **Passwords stay out of clipboard history** when your password manager marks them as secret.
-- **Updates.** Windows and Linux packages verify the update signature before installing. On macOS, close Pontella and replace the app manually. You may need to grant permissions again.
-- **No accounts or telemetry.** Windows and Linux packages check GitHub for new versions on startup, once a day, when a session ends and on request. You can turn automatic checks off in Settings. The Mac version skips these checks.
+- **Updates are signed.** Pontella installs a new version only if you press "Update" and its signature is valid, wherever it was downloaded from.
+- **No servers, no accounts, no telemetry.** The only thing it asks the internet is whether there is a new version, on GitHub, when it opens, once a day, when a session ends and when you ask it to. It sends nothing about you, and you can turn the automatic checks off in the Settings menu.
 
 Computers announce their name and system on the local network so they can find each other. Pontella uses port **47810**, TCP and UDP.
 
@@ -234,7 +234,7 @@ Linux requires Wayland. The [macOS version](docs/macos.md) runs on Apple Silicon
 | | |
 |---|---|
 | [Building](docs/building.md) | Compile, package, test and find your way around the code |
-| [Mac guide (Spanish)](docs/macos.md) | Installation, permissions, devices and troubleshooting |
+| [Mac guide](docs/macos.md) | Installation, permissions, devices and troubleshooting |
 | [Protocol](docs/protocol.md) | Pairing, sessions, modes and channels |
 | [Contributing](CONTRIBUTING.md) | Report a problem or propose a change |
 | [Security](SECURITY.md) | Report a vulnerability in private |

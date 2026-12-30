@@ -27,7 +27,7 @@ Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine 
 
 **[Herunterladen](https://github.com/paell0/pontella/releases/latest)** · Windows · Ubuntu 24.04 / 26.04 · Arch Linux
 
-**Pontella für den Mac:** [App und DMG bauen](../building.md#macos) · [Anleitung auf Spanisch](../macos.md)
+**Pontella für den Mac:** [App und DMG bauen](../building.md#macos) · [Anleitung für Mac](../macos.md)
 
 [Funktionen](#funktionen) · [Anzeigemodi](#anzeigemodi) · [Oder ein KVM-Switch?](#pontella-oder-ein-kvm-switch) · [Installation](#installation) · [Erste Schritte](#erste-schritte) · [Sicherheit](#sicherheit-und-datenschutz) · [FAQ](#häufige-fragen) · [Selbst bauen](../building.md)
 
@@ -44,7 +44,7 @@ Windows, Linux und macOS, beliebig kombinierbar. Kein Konto, keine Cloud, keine 
 Das klappt in beide Richtungen, und jedes unterstützte System kann beide Rollen übernehmen.
 
 > [!NOTE]
-> Pontella wird aktiv weiterentwickelt. Auf echter Hardware getestet: Windows ↔ Windows, Windows ↔ Arch Linux und macOS. Ubuntu wurde bisher hauptsächlich in virtuellen Maschinen getestet.
+> Pontella wird aktiv weiterentwickelt. Auf echter Hardware getestet: Windows ↔ Windows, Windows ↔ Arch Linux und macOS ↔ macOS. Ubuntu wurde bisher hauptsächlich in virtuellen Maschinen getestet.
 
 ## Funktionen
 
@@ -131,10 +131,10 @@ Installiere Pontella auf **beiden** Computern. Die Pakete für Windows, Ubuntu 2
 
 **Windows**: Starte `Pontella-<version>-instalador.exe`. Das Installationsprogramm ist noch nicht signiert, deshalb warnt SmartScreen.
 
-**macOS 14 oder neuer, Apple Silicon:** Öffne die [App und das DMG für Mac](../macos.md), ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Wenn macOS den ersten Start einer heruntergeladenen Kopie blockiert, gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
+**macOS 14 oder neuer, Apple Silicon:** Es gibt noch kein fertiges Paket zum Herunterladen. Baue die [App und das DMG aus dem Quellcode](../macos.md#build-and-test), ziehe **Pontella** in den Ordner **Programme**, wirf das Disk Image aus und starte die App. Erlaube in einem vertrauenswürdigen Netz den Zugriff auf das lokale Netzwerk und eingehende Verbindungen. Wenn macOS den ersten Start einer heruntergeladenen Kopie blockiert, gib sie unter **Systemeinstellungen → Datenschutz & Sicherheit** frei.
 
 - Um einen anderen Computer vom Mac aus zu bedienen, wähle **Meine verleihen**. Mit **Control + Option + Esc** kehrst du zum Mac zurück.
-- Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, erlaube Bildschirmaufnahme und Bedienungshilfen, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.
+- Um den Mac von einem anderen Computer aus zu bedienen, öffne **Mac-Berechtigungen**, klicke auf **Bildschirmaufnahme erlauben** und **Bedienungshilfen erlauben**, starte Pontella neu und wähle **Spiegeln** oder **Erweitern**.
 - Der Mac gibt Systemton weiter lokal wieder und sendet ihn an den anderen Computer. Die Kamera des anderen Computers öffnet sich in einem Fenster, das du in OBS aufnehmen kannst.
 
 **Ubuntu**
@@ -158,7 +158,7 @@ pontella --check
 1. **Öffne Pontella auf beiden Computern** im selben Netzwerk. Beide tauchen in der Liste des jeweils anderen auf. Wenn nicht, gib die IP-Adresse ein.
 2. **Kopple sie.** Prüfe, ob beide Bildschirme dieselben sechs Ziffern zeigen, und nimm auf beiden an.
 3. **Verbinde dich.** Wähle zwischen *Seine Monitore nutzen* und *Meine verleihen*, suche einen Anzeigemodus aus und nimm auf dem anderen Computer an.
-4. **So kehrst du zurück.** Drücke beide <kbd>Strg</kbd>-Tasten zusammen oder auf einem Mac <kbd>Control</kbd> + <kbd>Option</kbd> + <kbd>Esc</kbd>.
+4. **Wechsle mit beiden <kbd>Strg</kbd>-Tasten.** Drücke linke und rechte <kbd>Strg</kbd>-Taste zusammen, um Tastatur und Maus zwischen den Computern umzuschalten.
 
 ## So funktioniert es
 
@@ -192,8 +192,8 @@ Jeder größere Datenstrom hat seine eigene TLS-Verbindung, sodass eine große D
 - **Kamera und Mikrofon bleiben aus**, bis eine App sie nutzt, und das Fenster zeigt das in Rot an.
 - **Nichts Riesiges geht versehentlich raus.** Alles über 100 MB oder 1000 Dateien wird erst gesendet, wenn du auf „Senden“ drückst, und mit einem Klick schaltest du die Zwischenablage in beide Richtungen ab.
 - **Passwörter landen nicht im Verlauf der Zwischenablage**, wenn dein Passwortmanager sie als geheim markiert.
-- **Updates.** Unter Windows und Linux prüft Pontella die Updatesignatur vor der Installation. Auf dem Mac schließt du Pontella und ersetzt die App manuell. Möglicherweise musst du sie erneut autorisieren.
-- **Keine Konten und keine Telemetrie.** Die Pakete für Windows und Linux fragen beim Start, einmal am Tag, am Sitzungsende und auf Wunsch auf GitHub nach einer neuen Version. Automatische Abfragen lassen sich in den Einstellungen abschalten. Die Mac-Version verzichtet darauf.
+- **Updates sind signiert.** Pontella installiert eine neue Version nur, wenn du auf „Aktualisieren“ drückst und die Signatur gültig ist – ganz gleich, woher sie geladen wurde.
+- **Keine Server, keine Konten, keine Telemetrie.** Das Einzige, was Pontella im Internet abfragt, ist, ob es auf GitHub eine neue Version gibt – beim Start, einmal am Tag, nach einer Sitzung und auf deinen Wunsch. Es sendet nichts über dich, und die automatische Suche lässt sich im Menü „Einstellungen“ abschalten.
 
 Computer geben ihren Namen und ihr System im lokalen Netzwerk bekannt, damit sie einander finden. Pontella verwendet Port **47810**, TCP und UDP.
 

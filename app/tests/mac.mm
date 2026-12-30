@@ -486,7 +486,18 @@ private Q_SLOTS:
         [board clearContents];
         [board setString:@"confidential" forType:NSPasteboardTypeString];
         [board setString:@"1" forType:@"org.nspasteboard.ConcealedType"];
-        clipboard->read([](const QMimeData *m) { QVERIFY(!m); });
+        clipboard->read([](const QMimeData *m) {
+            QVERIFY(m);
+            QCOMPARE(m->data("x-kde-passwordManagerHint"), QByteArray("secret"));
+            QVERIFY(!m->hasText());
+        });
+        {
+            Clipboard shared(clipboard.get());
+            const int before = shared.changes();
+            shared.read();
+            QCOMPARE(shared.changes(), before + 1);
+            QVERIFY([board.types containsObject:@"org.nspasteboard.ConcealedType"]);
+        }
         clipboard->set(Clipboard::toMime({true, {{"texto", "other"}}}));
         QVERIFY([board.types containsObject:@"org.nspasteboard.ConcealedType"]);
         clipboard->read([](const QMimeData *m) { QVERIFY(!m); });
@@ -501,6 +512,29 @@ private Q_SLOTS:
             QVERIFY(m);
             QCOMPARE(m->data("image/png"), png.data());
         });
+        // TIFF is decoded away from the UI thread and handed to Clipboard as a QImage for compression.
+        QImage gradient(20, 10, QImage::Format_RGB32);
+        for (int y = 0; y < gradient.height(); ++y)
+            for (int x = 0; x < gradient.width(); ++x) gradient.setPixelColor(x, y, y < 5 ? QColor(Qt::red) : QColor(Qt::blue));
+        QBuffer gradientPng;
+        QVERIFY(gradientPng.open(QIODevice::WriteOnly));
+        QVERIFY(gradient.save(&gradientPng, "PNG"));
+        NSBitmapImageRep *source = [NSBitmapImageRep imageRepWithData:gradientPng.data().toNSData()];
+        NSData *tiff = [source representationUsingType:NSBitmapImageFileTypeTIFF properties:@{}];
+        QVERIFY(tiff.length > 0);
+        [board clearContents];
+        QVERIFY([board setData:tiff forType:NSPasteboardTypeTIFF]);
+        bool gotImage = false;
+        QImage decoded;
+        clipboard->read([&](const QMimeData *m) {
+            gotImage = true;
+            if (m && m->hasImage()) decoded = qvariant_cast<QImage>(m->imageData());
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(gotImage, 5000);
+        QVERIFY(gotImage);
+        QCOMPARE(decoded.size(), QSize(20, 10));
+        QVERIFY(decoded.pixelColor(10, 2).red() > 200);
+        QVERIFY(decoded.pixelColor(10, 7).blue() > 200);
         clipboard->set(Clipboard::toMime({false, {{"png", png.data()}}}));
         QCOMPARE(QByteArray::fromNSData([board dataForType:NSPasteboardTypePNG]), png.data());
         const auto paths = QStringList{"/prueba/archivo uno", "/prueba/ñ"};

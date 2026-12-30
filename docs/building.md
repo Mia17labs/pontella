@@ -78,7 +78,7 @@ The Mac version targets **Apple Silicon and macOS 14 or later**. Install Xcode C
 
 `build.sh` builds Release and runs both CTest suites offscreen. `package.sh` collects the arm64 libraries and Qt plugins, signs the app and checks its dependencies and English and Spanish diagnostics. It creates `Pontella.app`, `Pontella-<version>-macOS-arm64.dmg` and its `.sha256` checksum in `dist/<version>/` at the repository root. Supply another directory as the first argument for a second build. Drag the app into Applications and run `/Applications/Pontella.app/Contents/MacOS/Pontella --check` for diagnostics.
 
-The Mac app uses Qt Widgets with Cocoa and Objective-C++. Grant Local Network access. To let a peer control the Mac, grant Screen Recording and Accessibility, quit and reopen Pontella. **Mirror** uses ScreenCaptureKit. **Extend** and **Mirror and extend** create temporary displays with CoreGraphics. Remote video from a camera opens in a viewer. See the [Mac guide in Spanish](macos.md) for details.
+The Mac app uses Qt Widgets with Cocoa and Objective-C++. Grant Local Network access. To let a peer control the Mac, grant Screen Recording and Accessibility, quit and reopen Pontella. **Mirror** uses ScreenCaptureKit. **Extend** and **Mirror and extend** create temporary displays with CoreGraphics. Remote video from a camera opens in a viewer. See the [Mac guide](macos.md) for details.
 
 ## Packages
 
@@ -99,7 +99,7 @@ If you used `install.sh` before, delete `~/.local/bin/pontella` and `~/.local/sh
 QT_QPA_PLATFORM=offscreen ./tests
 ```
 
-`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub does the same](../.github/workflows/tests.yml) on Ubuntu 24.04, Ubuntu 26.04 with KDE and Windows, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
+`tests/run_all.sh <program> [how many at once]` runs each test in its own process, which is much quicker. [GitHub does the same](../.github/workflows/tests.yml) on Ubuntu 24.04, Ubuntu 26.04 with KDE, Windows and macOS Apple Silicon, for every pull request and every change to `main`. It covers everything that works without real screens, devices or a second computer.
 
 By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `-o results.txt,txt` to see the output.
 
@@ -111,7 +111,7 @@ By default the tests only use 127.0.0.1 and temporary folders. On Windows, add `
 | `PONTELLA_MODE=replicar` or `mixto` | Mirror, or mirror and extend |
 | `PONTELLA_MONITORS=1920x1080,1280x1024` | Pretends these are the monitors being lent |
 | `PONTELLA_ALL=fake` | Simulated camera, microphone and speakers |
-| `PONTELLA_VIRTUAL_MAC=1` | Opt into [temporary-display tests](macos.md#compilar-y-probar) under Cocoa. Run `tests-mac virtualScreen mirrorVirtualScreen`, then `tests macVirtualSession` |
+| `PONTELLA_VIRTUAL_MAC=1` | Opt into [temporary-display tests](macos.md#build-and-test) under Cocoa. Run `tests-mac virtualScreen mirrorVirtualScreen`, then `tests macVirtualSession` |
 
 On macOS, `tests-mac` covers the video encoder, decoder, audio conversion, synthetic input, a private pasteboard and the camera viewer. `tests macPermissions macReceiver` exercises the permission prompts and session controls with simulated devices. For a local app smoke test, `PONTELLA_LOOPBACK=1` with `--dir <temporary-directory> --port 0` binds the listener to localhost and disables LAN announcements.
 

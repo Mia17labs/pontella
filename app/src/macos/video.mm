@@ -82,36 +82,56 @@ void Mac::VideoEncoder::prepare(int w, int h)
                      : std::make_unique<Encoder>(w, h, Encoder::Screen{});
 }
 
-Encoder::Packet Mac::VideoEncoder::encode(CVPixelBufferRef image, bool keyframe)
+Encoder::Packet Mac::VideoEncoder::encode(CVPixelBufferRef image, bool keyframe, bool *error)
 {
+    if (error) *error = false;
     if (!image || CVPixelBufferGetPixelFormatType(image) != kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange ||
-        CVPixelBufferGetPlaneCount(image) != 2) return {};
+        CVPixelBufferGetPlaneCount(image) != 2) {
+        if (error) *error = true;
+        return {};
+    }
     const int w = int(CVPixelBufferGetWidth(image)), h = int(CVPixelBufferGetHeight(image));
-    if (w <= 0 || h <= 0 || w > 8192 || h > 8192 || (w | h) & 1) return {};
+    if (w <= 0 || h <= 0 || w > 8192 || h > 8192 || (w | h) & 1) {
+        if (error) *error = true;
+        return {};
+    }
     if (w != m_w || h != m_h) prepare(w, h);
     keyframe = keyframe || !m_n;
     if (m_vt) {
         NSDictionary *prop = keyframe ? @{(__bridge NSString *)kVTEncodeFrameOptionKey_ForceKeyFrame: @YES} : nil;
         const auto pts = CMTimeMake(m_n++, m_camera ? 30 : 60);
+        __block OSStatus callbackStatus = noErr;
+        __block bool gotSample = false;
         __block Encoder::Packet packet{};
         OSStatus e = VTCompressionSessionEncodeFrameWithOutputHandler(m_vt, image, pts, kCMTimeInvalid,
             (__bridge CFDictionaryRef)prop, nullptr, ^(OSStatus status, VTEncodeInfoFlags, CMSampleBufferRef b) {
-                if (!status && b) packet = annexB(b);
+                if (status != noErr) { callbackStatus = status; return; }
+                if (!b) return;
+                gotSample = true;
+                packet = annexB(b);
             });
-        if (!e && !VTCompressionSessionCompleteFrames(m_vt, pts) && !packet.data.isEmpty() &&
-            (!keyframe || packet.keyframe)) return packet;
-        // Hardware sessions can run out mid-stream.
+        if (!e) e = VTCompressionSessionCompleteFrames(m_vt, pts);
+        const bool bad = callbackStatus != noErr || (gotSample && (packet.data.isEmpty() || (keyframe && !packet.keyframe)));
+        if (!e && !bad) return gotSample ? packet : Encoder::Packet{};
+        // Hardware sessions can run out mid-stream. A frame that was simply dropped is not an error.
         m_hardware = false;
         prepare(w, h);
         keyframe = true;
     }
-    if (!m_cpu || !m_cpu->valid() || CVPixelBufferLockBaseAddress(image, kCVPixelBufferLock_ReadOnly)) return {};
+    if (!m_cpu || !m_cpu->valid() || CVPixelBufferLockBaseAddress(image, kCVPixelBufferLock_ReadOnly)) {
+        if (error) *error = true;
+        return {};
+    }
     const auto plane = [image](int i) { return static_cast<const uint8_t *>(CVPixelBufferGetBaseAddressOfPlane(image, i)); };
     const auto stride = [image](int i) { return int(CVPixelBufferGetBytesPerRowOfPlane(image, i)); };
     const auto l = m_cpu->encodeNv12(plane(0), stride(0), plane(1), stride(1), keyframe);
     CVPixelBufferUnlockBaseAddress(image, kCVPixelBufferLock_ReadOnly);
     ++m_n;
-    return l.isEmpty() ? Encoder::Packet{} : l.back();
+    if (l.isEmpty()) {
+        if (error) *error = true;
+        return {};
+    }
+    return l.back();
 }
 
 // ScreenCaptureKit uses planar or interleaved Float32. The wire format is S16LE.

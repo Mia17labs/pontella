@@ -98,6 +98,23 @@ NSArray<AVCaptureDevice *> *cameras()
         @[AVCaptureDeviceTypeBuiltInWideAngleCamera, AVCaptureDeviceTypeExternal, AVCaptureDeviceTypeContinuityCamera]
         mediaType:AVMediaTypeVideo position:AVCaptureDevicePositionUnspecified].devices;
 }
+NSString *cameraError(NSError *error)
+{
+    if ([error.domain isEqualToString:AVFoundationErrorDomain]) {
+        switch (error.code) {
+        case AVErrorDeviceWasDisconnected:
+        case AVErrorDeviceNotConnected:
+            return @"NotFoundError";
+        case AVErrorApplicationIsNotAuthorized:
+        case AVErrorApplicationIsNotAuthorizedToUseDevice:
+        case AVErrorContentIsNotAuthorized:
+            return @"NotAllowedError";
+        default:
+            break;
+        }
+    }
+    return @"NotReadableError";
+}
 }
 
 @interface PontellaCamera : NSObject <AVCaptureVideoDataOutputSampleBufferDelegate> {
@@ -106,7 +123,7 @@ NSArray<AVCaptureDevice *> *cameras()
     std::unique_ptr<Mac::VideoEncoder> encoder;
 }
 @property(copy) void (^frame)(bool, QByteArray);
-@property(copy) void (^status)(bool);
+@property(copy) void (^status)(NSString *error);
 @property(strong) AVCaptureSession *session;
 @property(strong) AVCaptureVideoDataOutput *output;
 @property(strong) dispatch_queue_t queue;
@@ -123,22 +140,23 @@ NSArray<AVCaptureDevice *> *cameras()
         AVCaptureDevice *d = nil;
         if (!name.length) d = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
         else for (AVCaptureDevice *c in cameras()) if ([c.uniqueID isEqualToString:name]) { d = c; break; }
-        if (!d) { self.status(false); return; }
-        AVCaptureDeviceInput *input = [AVCaptureDeviceInput deviceInputWithDevice:d error:nil];
+        if (!d) { self.status(@"NotFoundError"); return; }
+        NSError *deviceError = nil;
+        AVCaptureDeviceInput *input = [AVCaptureDeviceInput deviceInputWithDevice:d error:&deviceError];
         AVCaptureSession *s = [AVCaptureSession new];
-        if (!input || ![s canAddInput:input]) { self.status(false); return; }
+        if (!input || ![s canAddInput:input]) { self.status(input ? @"NotReadableError" : cameraError(deviceError)); return; }
         [s addInput:input];
         if ([s canSetSessionPreset:AVCaptureSessionPreset1280x720]) s.sessionPreset = AVCaptureSessionPreset1280x720;
         self.output = [AVCaptureVideoDataOutput new];
         self.output.alwaysDiscardsLateVideoFrames = YES;
         self.output.videoSettings = @{(NSString *)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)};
-        if (![s canAddOutput:self.output]) { self.status(false); return; }
+        if (![s canAddOutput:self.output]) { self.status(@"NotReadableError"); return; }
         [s addOutput:self.output];
         [self.output setSampleBufferDelegate:self queue:self.queue];
         self.session = s;
         self->encoder = std::make_unique<Mac::VideoEncoder>(true);
         [s startRunning];
-        self.status(s.running);
+        self.status(s.running ? nil : @"NotReadableError");
     });
 }
 - (void)stop
@@ -154,9 +172,10 @@ NSArray<AVCaptureDevice *> *cameras()
 - (void)captureOutput:(AVCaptureOutput *)output didOutputSampleBuffer:(CMSampleBufferRef)b fromConnection:(AVCaptureConnection *)connection
 {
     if (!encoder || !CMSampleBufferDataIsReady(b)) return;
-    auto t = encoder->encode(CMSampleBufferGetImageBuffer(b), keyframe.exchange(false));
-    if (t.data.isEmpty()) self.status(false);
-    else self.frame(t.keyframe, std::move(t.data));
+    bool error = false;
+    auto t = encoder->encode(CMSampleBufferGetImageBuffer(b), keyframe.exchange(false), &error);
+    if (error) self.status(@"NotReadableError");
+    else if (!t.data.isEmpty()) self.frame(t.keyframe, std::move(t.data));
 }
 @end
 
@@ -180,12 +199,12 @@ public:
         [AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL ok) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (lifetime.expired()) return;
-                if (!ok) { fail(); return; }
+                if (!ok) { fail(@"NotAllowedError"); return; }
                 m_camera = [PontellaCamera new];
-                m_camera.status = ^(bool running) {
+                m_camera.status = ^(NSString *error) {
                     dispatch_async(dispatch_get_main_queue(), ^{
                         if (lifetime.expired()) return;
-                        if (running) reportControls(true); else fail();
+                        if (error) fail(error); else reportControls(true);
                     });
                 };
                 m_camera.frame = ^(bool keyframe, QByteArray d) {
@@ -204,10 +223,10 @@ private:
     {
         Q_EMIT report({{"nueva", fresh}, {"capacidades", QJsonObject{}}, {"valores", QJsonObject{}}, {"fabrica", QJsonObject{}}});
     }
-    void fail()
+    void fail(NSString *code = @"NotReadableError")
     {
         setActive(false);
-        Q_EMIT report({{"error", Camera::tr("Could not open the camera. Check Camera access for Pontella.")}});
+        Q_EMIT report({{"error", QString::fromNSString(code)}});
     }
     QString m_id;
     std::shared_ptr<int> m_lifetime;

@@ -25,6 +25,26 @@ void Mac::requestRecording()
         [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"]];
 }
 
+static bool screenUnavailable()
+{
+    if (CGDisplayIsAsleep(CGMainDisplayID())) return true;
+    CFDictionaryRef session = CGSessionCopyCurrentDictionary();
+    if (!session) return false;
+    const void *locked = CFDictionaryGetValue(session, CFSTR("CGSSessionScreenIsLocked"));
+    const bool result = locked && CFGetTypeID(locked) == CFBooleanGetTypeID() && CFBooleanGetValue(static_cast<CFBooleanRef>(locked));
+    CFRelease(session);
+    return result;
+}
+
+static void discardFrame(CVPixelBufferRef &last, bool &pending)
+{
+    if (last) {
+        CVPixelBufferRelease(last);
+        last = nullptr;
+    }
+    pending = false;
+}
+
 // Serialize access to the encoder and the last frame. An idle display may only emit one.
 @interface PontellaStream : NSObject <SCStreamOutput, SCStreamDelegate> {
     Mac::VideoEncoder _encoder;
@@ -38,6 +58,7 @@ void Mac::requestRecording()
 @property(copy) void (^fail)(QString);
 - (void)startVideo:(bool)on;
 - (void)setPaused:(bool)on;
+- (void)sendFrame:(bool)keyframe;
 - (void)close;
 @end
 
@@ -55,10 +76,15 @@ void Mac::requestRecording()
 - (void)sendFrame:(bool)keyframe
 {
     if (_paused || !_watching || !_last) return;
+    if (screenUnavailable()) {
+        discardFrame(_last, _pending);
+        return;
+    }
     _pending = false;
-    auto t = _encoder.encode(_last, keyframe);
+    bool error = false;
+    auto t = _encoder.encode(_last, keyframe, &error);
     if (!t.data.isEmpty()) self.frame(t.keyframe, std::move(t.data));
-    else {
+    else if (error) {
         _watching = false;
         self.fail(Target::tr("Could not encode the display. Try a lower resolution."));
     }
@@ -95,6 +121,10 @@ void Mac::requestRecording()
     NSArray *a = (__bridge NSArray *)CMSampleBufferGetSampleAttachmentsArray(b, false);
     if (a.count) {
         const auto status = [a.firstObject[SCStreamFrameInfoStatus] integerValue];
+        if (status == SCFrameStatusBlank || status == SCFrameStatusSuspended || status == SCFrameStatusStopped) {
+            discardFrame(_last, _pending);
+            return;
+        }
         if (status != SCFrameStatusComplete && status != SCFrameStatusStarted) return;
     }
     auto *p = CMSampleBufferGetImageBuffer(b);
@@ -121,7 +151,9 @@ CGEventFlags modifier(int c)
 class MacTarget final : public Target
 {
 public:
-    explicit MacTarget(std::function<void(CGEventRef)> collect = {}) : m_collect(std::move(collect))
+    using CursorQuery = std::function<QPointF()>;
+    explicit MacTarget(std::function<void(CGEventRef)> collect = {}, CursorQuery cursor = {})
+        : m_collect(std::move(collect)), m_cursor(std::move(cursor))
     {
         m_repeat.setTimerType(Qt::PreciseTimer);
         connect(&m_repeat, &QTimer::timeout, this, [this] {
@@ -217,8 +249,7 @@ public:
         m_here = here;
         const bool moving = std::exchange(m_pointer, here && mouse);
         if (m_pointer && !moving && m_ready) {
-            m_pos = m_bounds.first().center();
-            m_index = 0;
+            syncPointer();
             movePointer(0, 0);
         } else if (!here && moving && m_ready && !m_collect) {
             // Move the pointer back only if it is still on a virtual display.
@@ -294,6 +325,33 @@ public:
 
 private:
     CGPoint point() const { return Mac::toPoints(m_pos, m_bounds[m_index], m_rects[m_index]).toCGPoint(); }
+    QPointF cursorPosition() const
+    {
+        if (m_cursor) return m_cursor();
+        if (auto ev = CGEventCreate(nullptr)) {
+            const auto p = QPointF::fromCGPoint(CGEventGetLocation(ev));
+            CFRelease(ev);
+            return p;
+        }
+        return {};
+    }
+    // Control can return after the Mac's owner moved the pointer. Continue from that display position.
+    void syncPointer()
+    {
+        if (m_bounds.isEmpty() || m_rects.size() != m_bounds.size()) return;
+        const QPointF actual = cursorPosition();
+        for (int i = 0; i < m_rects.size(); ++i) {
+            const auto &r = m_rects[i];
+            const auto &b = m_bounds[i];
+            if (actual.x() < r.left() || actual.x() > r.right() || actual.y() < r.top() || actual.y() > r.bottom()) continue;
+            m_index = i;
+            m_pos = QPointF(b.x() + (actual.x() - r.x()) * b.width() / r.width(),
+                            b.y() + (actual.y() - r.y()) * b.height() / r.height());
+            return;
+        }
+        m_index = 0;
+        m_pos = m_bounds.first().center();
+    }
     CGEventFlags flags() const
     {
         CGEventFlags f = 0;
@@ -303,7 +361,10 @@ private:
     void post(CGEventRef ev)
     {
         if (!ev) return;
-        CGEventSetFlags(ev, flags());
+        // Keep Caps Lock and the key-specific keypad/function flags; replace only remote modifiers.
+        constexpr CGEventFlags modifiers = kCGEventFlagMaskControl | kCGEventFlagMaskShift |
+            kCGEventFlagMaskAlternate | kCGEventFlagMaskCommand;
+        CGEventSetFlags(ev, (CGEventGetFlags(ev) & ~modifiers) | flags());
         if (m_collect) m_collect(ev);
         else CGEventPost(kCGSessionEventTap, ev);
         CFRelease(ev);
@@ -338,8 +399,7 @@ private:
         }
         if (m_rects != rects) {
             m_rects = rects;
-            m_index = 0;
-            m_pos = m_bounds.first().center();
+            syncPointer();
         }
         return true;
     }
@@ -436,6 +496,7 @@ private:
     PontellaStream *m_streams[Monitor::Max] = {};
     std::array<bool, Monitor::Max> m_watching{};
     std::function<void(CGEventRef)> m_collect;
+    CursorQuery m_cursor;
     bool m_here = false, m_pointer = false, m_ready = false, m_first = false;
     QPointF m_pos, m_wheel, m_previous;
     int m_index = 0, m_clicks = 0, m_lastButton = -1;
@@ -448,8 +509,8 @@ private:
 
 bool Target::available() { return QGuiApplication::platformName() == "cocoa"; }
 std::unique_ptr<Target> Target::create(const QString &) { return std::make_unique<MacTarget>(); }
-std::unique_ptr<Target> Mac::targetWithoutInput(std::function<void(CGEventRef)> collect)
+std::unique_ptr<Target> Mac::targetWithoutInput(std::function<void(CGEventRef)> collect, std::function<QPointF()> cursor)
 {
     if (!collect) collect = [](CGEventRef) {};
-    return std::make_unique<MacTarget>(std::move(collect));
+    return std::make_unique<MacTarget>(std::move(collect), std::move(cursor));
 }

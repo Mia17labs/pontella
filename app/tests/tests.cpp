@@ -14,6 +14,7 @@
 #include "video_linux.h"
 #elif defined(Q_OS_MACOS)
 #include "macos/mac.h"
+#include "macos/keys.h"
 #include <QDialog>
 #include <QSet>
 #endif
@@ -2261,6 +2262,8 @@ private Q_SLOTS:
             int key;
         };
         QList<Event> events;
+        bool useTestCursor = false;
+        QPointF testCursor;
         NullCapture *input = nullptr;
         Session::Parts pu, pl;
         pu.hidden = pl.hidden = true;
@@ -2268,6 +2271,11 @@ private Q_SLOTS:
             return Mac::targetWithoutInput([&](CGEventRef e) {
                 events << Event{CGEventGetType(e), CGEventGetFlags(e), QPointF::fromCGPoint(CGEventGetLocation(e)),
                                 int(CGEventGetIntegerValueField(e, kCGKeyboardEventKeycode))};
+            }, [&] {
+                if (useTestCursor) return testCursor;
+                CGPoint p{};
+                if (auto *ev = CGEventCreate(nullptr)) { p = CGEventGetLocation(ev); CFRelease(ev); }
+                return QPointF::fromCGPoint(p);
             });
         };
         pl.monitors = [] { return QList<Monitor>{{0, 0, 800, 600}, {800, 0, 1024, 768}}; };
@@ -2321,10 +2329,17 @@ private Q_SLOTS:
         QVERIFY(events[5].flags & kCGEventFlagMaskShift);
         QCOMPARE(events[6].type, kCGEventFlagsChanged);
         QCOMPARE(events[6].key, 56);
-        QCOMPARE(events[6].flags, CGEventFlags(0));
+        constexpr CGEventFlags modifiers = kCGEventFlagMaskControl | kCGEventFlagMaskShift |
+            kCGEventFlagMaskAlternate | kCGEventFlagMaskCommand;
+        QCOMPARE(events[6].flags & modifiers, CGEventFlags(0));
         QCOMPARE(events[7].type, kCGEventLeftMouseUp);
-        QCOMPARE(events[7].flags, CGEventFlags(0));
+        QCOMPARE(events[7].flags & modifiers, CGEventFlags(0));
         events.clear();
+        // The owner moves the real pointer while local input pauses remote control; returning resumes from there.
+        const auto movedId = *std::find_if(added.cbegin(), added.cend(), [&](quint32 id) { return id != first; });
+        const auto movedBounds = CGDisplayBounds(movedId);
+        useTestCursor = true;
+        testCursor = QPointF(CGRectGetMidX(movedBounds), CGRectGetMidY(movedBounds));
         su->allowInput(false, true);
         input->switchControl(true);
         Q_EMIT input->mouseMoved(20, 10);
@@ -2336,6 +2351,8 @@ private Q_SLOTS:
         su->allowInput(true, false);
         QTRY_COMPARE(events.size(), 3);
         QCOMPARE(events.last().type, kCGEventMouseMoved);
+        QCOMPARE(events.last().position, testCursor);
+        QCOMPARE(displayAt(events.last().position), movedId);
         events.clear();
         Q_EMIT input->keyEvent(30, true);
         Q_EMIT input->keyEvent(30, false);
@@ -2344,6 +2361,7 @@ private Q_SLOTS:
         QTRY_COMPARE(events.size(), 2);
         QCOMPARE(events[0].type, kCGEventScrollWheel);
         QCOMPARE(events[1].type, kCGEventRightMouseDown);
+        QCOMPARE(displayAt(events[1].position), movedId);
         su->allowInput(false, true);
         QTRY_COMPARE(events.size(), 3);
         QCOMPARE(events.last().type, kCGEventRightMouseUp);
@@ -2351,14 +2369,25 @@ private Q_SLOTS:
         QTRY_COMPARE(events.size(), 4);
         QCOMPARE(events.last().type, kCGEventFlagsChanged);
         QVERIFY(events.last().flags & kCGEventFlagMaskControl);
+        Q_EMIT input->keyEvent(103, true);
+        QTRY_COMPARE(events.size(), 5);
+        QCOMPARE(events.last().type, kCGEventKeyDown);
+        QCOMPARE(events.last().key, Mac::macKey(103));
+        QVERIFY(events.last().flags & kCGEventFlagMaskNumericPad);
+        QVERIFY(events.last().flags & kCGEventFlagMaskSecondaryFn);
+        QVERIFY(events.last().flags & kCGEventFlagMaskControl);
+        Q_EMIT input->keyEvent(103, false);
+        QTRY_COMPARE(events.size(), 6);
+        QCOMPARE(events.last().type, kCGEventKeyUp);
+        QVERIFY(events.last().flags & kCGEventFlagMaskSecondaryFn);
         user.net.closeLink();
         QTRY_VERIFY(!lender.net.link());
         su.reset();
         sl.reset();
-        QCOMPARE(events.size(), 5);
+        QCOMPARE(events.size(), 7);
         QCOMPARE(events.last().type, kCGEventFlagsChanged);
         QCOMPARE(events.last().key, 59);
-        QCOMPARE(events.last().flags, CGEventFlags(0));
+        QCOMPARE(events.last().flags & modifiers, CGEventFlags(0));
         QTRY_VERIFY_WITH_TIMEOUT(activeDisplays() == before, 6000);
         QCOMPARE(CGMainDisplayID(), primary);
     }

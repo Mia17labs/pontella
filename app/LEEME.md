@@ -48,7 +48,7 @@ Windows usando los monitores de otro:
 - El teclado y el ratón no llegan a las ventanas de administrador ni a la pantalla de bloqueo.
 
 ## Compilar
-- macOS 14 o posterior, Apple Silicon: ejecuta en orden `./macos/setup.sh`, `./macos/build.sh` y `./macos/package.sh`. La [guía del Mac](../docs/macos.md#compilar-y-probar) detalla los requisitos, las pruebas con pantallas temporales y la creación del DMG.
+- macOS 14 o posterior, Apple Silicon: ejecuta en orden `./macos/setup.sh`, `./macos/build.sh` y `./macos/package.sh`. La [guía del Mac](../docs/macos.md#build-and-test) detalla los requisitos, las pruebas con pantallas temporales y la creación del DMG.
 - Linux (Qt 6.4 o posterior, OpenSSL 3 y FFmpeg; para KDE, también extra-cmake-modules, KGuiAddons, plasma-wayland-protocols y, desde Plasma 6.8, KPipeWire; además PipeWire y libswscale. En Ubuntu: `sudo apt install build-essential cmake ninja-build pkg-config qt6-base-dev qt6-base-private-dev libqt6opengl6-dev qt6-wayland libssl-dev libavcodec-dev libswscale-dev libpipewire-0.3-dev libwayland-dev wayland-protocols`): `./install.sh`, y una vez `sudo ./install-system.sh` (cámara virtual, wifi, los dos Ctrl y cortafuegos). O solo compilar con `cmake -B ~/.cache/pontella -G Ninja && ninja -C ~/.cache/pontella`
 - Windows (Visual Studio 2022 con C++, Qt msvc2022_64, OpenSSL 3 y FFmpeg compartido LGPL): `.\build.cmd <Qt> <OpenSSL> <FFmpeg> <salida>`, y `.\package.cmd` para juntar en una carpeta lo necesario para ejecutarlo.
 - `pontella --comprobar` (o `--check`) dice qué puede hacer el equipo, sin conectarse.

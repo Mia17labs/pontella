@@ -141,7 +141,8 @@ void Session::startLending()
         if (!o.contains("error")) return;
         m_camOn = false;
         Q_EMIT changed();
-        if (m_parts.notify) m_parts.notify("Pontella", o["error"].toString());
+        if (m_parts.notify && o["error"].toString() == "NotAllowedError")
+            m_parts.notify("Pontella", Camera::tr("Could not open the camera. Check Camera access for Pontella."));
     });
 #endif
     if (m_camera) {
